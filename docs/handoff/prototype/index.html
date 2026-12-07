@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neely's Artistic Creations (MVP)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,400;0,500;1,300&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#fbf9f5;--blush:#f3dfe5;--peach:#f7e8dc;--butter:#f9f0d3;--sage:#dbe8d6;--mint:#e4efe0;--sky:#dde9f3;--lav:#e9e3f1;--ink:#2f2c3a;--soft:#5f5a6e;--line:#e4dde0;--accent:#a65d7a;--leaf:#6f9a76}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 'DM Sans',system-ui,sans-serif;min-height:100vh}
+h1,h2,h3,.logo{font-family:Fraunces,Georgia,serif;font-weight:400;margin:0}
+img{max-width:100%;display:block}a{color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- Watercolor wash + botanical line-art background (animated) -->
+<style>
+.washes{position:fixed;inset:0;z-index:-2;overflow:hidden;pointer-events:none}
+.washes i{position:absolute;border-radius:50%;filter:blur(80px);opacity:.8;animation:drift 38s ease-in-out infinite alternate}
+.washes i:nth-child(1){width:55vw;height:55vw;left:-15vw;top:-12vw;background:var(--blush)}
+.washes i:nth-child(2){width:48vw;height:48vw;right:-12vw;top:10vh;background:var(--sage);animation-delay:-9s}
+.washes i:nth-child(3){width:50vw;height:50vw;left:15vw;bottom:-22vw;background:var(--peach);animation-delay:-18s}
+.washes i:nth-child(4){width:38vw;height:38vw;right:8vw;bottom:-8vw;background:var(--mint);animation-delay:-27s}
+.washes i:nth-child(5){width:30vw;height:30vw;left:35vw;top:25vh;background:var(--lav);opacity:.5;animation-delay:-5s}
+@keyframes drift{to{transform:translate(4vw,3vh) scale(1.08)}}
+.grain{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.3;mix-blend-mode:multiply;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2'/><feColorMatrix values='0 0 0 0 .45 0 0 0 0 .4 0 0 0 0 .4 0 0 0 .09 0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>")}
+.botan{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.botan>div{position:absolute;opacity:.65;animation:sway 16s ease-in-out infinite alternate;transform-origin:50% 100%}
+@keyframes sway{to{rotate:3deg}}
+@media(max-width:700px){.botan>div{opacity:.4;scale:.7}}
+body.noanim .washes i,body.noanim .botan>div{animation:none}
+body.nobotan .botan{display:none}
+</style>
+<div class="washes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+<div class="grain" aria-hidden="true"></div>
+<div class="botan" id="botan" aria-hidden="true"></div>
+
+<!-- Announcement + header -->
+<style>
+header{position:sticky;top:0;z-index:20;background:rgba(251,249,245,.82);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar{max-width:1100px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.logo{font-size:1.35rem;text-decoration:none;letter-spacing:.3px}
+nav{display:flex;gap:2px;flex-wrap:wrap}
+nav a{text-decoration:none;padding:6px 12px;border-radius:6px;font-weight:500;font-size:.93rem;color:var(--soft);transition:background .25s,color .25s}
+nav a:hover{background:rgba(0,0,0,.04);color:var(--ink)}nav a.on{color:var(--ink);box-shadow:inset 0 -2px 0 var(--accent);border-radius:0}
+nav a.member{border:1px solid var(--line);border-radius:6px;margin-left:6px}
+.banner{background:#ece7f0;text-align:center;font-size:.82rem;padding:5px 12px;color:var(--soft)}
+#ann{background:var(--accent);color:#fff;text-align:center;font-size:.92rem;padding:7px 12px}
+</style>
+<div class="banner">MVP test build. Sample paintings, text, prices and Zelle details are placeholders. Data is saved only in this browser.</div>
+<div id="ann" hidden></div>
+<header><div class="bar">
+  <a class="logo" href="#home" id="logo-text">Neely's Artistic Creations</a>
+  <nav id="nav">
+    <a href="#home" data-r="home">Home</a><a href="#gallery" data-r="gallery">Gallery</a><a href="#cards" data-r="cards">Cards</a><a href="#commissions" data-r="commissions">Commissions</a><a href="#about" data-r="about">About</a><a href="#contact" data-r="contact">Contact</a>
+  </nav>
+</div></header>
+
+<!-- Shared styles -->
+<style>
+main{max-width:1100px;margin:0 auto;padding:32px 20px 60px}
+.view{display:none;animation:fade .5s ease both}.view.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+h1{font-size:clamp(2.1rem,5.5vw,3.3rem);line-height:1.12}h2{font-size:clamp(1.6rem,3.6vw,2.1rem);margin-bottom:6px}h3{font-size:1.15rem}
+.lead{color:var(--soft);max-width:600px}
+.btn{display:inline-block;border:1px solid transparent;cursor:pointer;font:500 .93rem 'DM Sans',sans-serif;padding:9px 20px;border-radius:6px;background:var(--sage);color:var(--ink);text-decoration:none;transition:filter .2s,background .2s}
+.btn:hover{filter:brightness(.95)}.btn.alt{background:transparent;border-color:var(--line)}.btn.alt:hover{background:rgba(0,0,0,.03)}.btn.go{background:var(--accent);color:#fff}.btn.go:hover{filter:brightness(.88)}.btn.sm{padding:4px 11px;font-size:.82rem}
+.grid{columns:3 240px;column-gap:20px;margin-top:20px}
+.tile{break-inside:avoid;margin:0 0 20px;background:rgba(255,255,255,.82);border-radius:6px;padding:10px 10px 14px;box-shadow:0 2px 14px rgba(47,44,58,.08);cursor:pointer;transition:transform .3s,box-shadow .3s;display:block;width:100%;text-align:left;border:0;font:inherit;color:inherit}
+.tile:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(47,44,58,.14)}
+.tile img{width:100%;border-radius:3px}.tile h3{font-size:1.05rem;margin-top:10px}.tile small{color:var(--soft)}
+.price{font-weight:700;color:var(--accent)}
+.tag{display:inline-block;font-size:.7rem;font-weight:700;letter-spacing:.3px;padding:1px 9px;border-radius:4px;background:var(--mint);margin-left:6px;vertical-align:middle;text-transform:uppercase}
+.tag.sold{background:var(--blush)}.tag.nfs{background:var(--sky)}.tag.res{background:var(--butter)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 0}
+.chip{border:1px solid var(--line);background:rgba(255,255,255,.7);border-radius:6px;padding:4px 14px;cursor:pointer;font:500 .85rem 'DM Sans',sans-serif;color:var(--ink)}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.empty{padding:40px;text-align:center;color:var(--soft)}
+.divider{display:flex;align-items:center;gap:12px;margin:18px 0 6px;max-width:360px}
+.divider .dl{flex:1;height:1px;background:linear-gradient(90deg,var(--leaf),transparent)}.divider .dl.r{background:linear-gradient(270deg,var(--leaf),transparent)}
+.divider.c{margin-left:auto;margin-right:auto}
+footer{text-align:center;color:var(--soft);padding:10px 20px 50px;font-size:.88rem}
+footer .divider{margin:0 auto 14px}
+.fl{margin-top:10px;font-size:.72rem;opacity:.5}.fl a{text-decoration:none}.fl a:hover{opacity:1;text-decoration:underline}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:0 0 18px;overflow-x:auto}
+.tab{background:none;border:0;border-bottom:2px solid transparent;padding:10px 16px;font:500 .95rem 'DM Sans',sans-serif;cursor:pointer;color:var(--soft);white-space:nowrap;margin-bottom:-1px}
+.tab.on{color:var(--ink);border-color:var(--accent)}
+.card{background:rgba(255,255,255,.82);border-radius:8px;padding:24px;box-shadow:0 2px 16px rgba(47,44,58,.08);max-width:680px}
+label{display:block;font-weight:500;font-size:.85rem;margin:12px 0 4px}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:6px;padding:8px 11px}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:3px solid #bcd3e8;outline-offset:1px}
+textarea{min-height:90px;resize:vertical}
+.note{font-size:.82rem;color:var(--soft)}.err{color:#a8364f;font-weight:600}.ok{color:#2e6a45;font-weight:600}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+</style>
+
+<main>
+
+<!-- HOME -->
+<style>
+.hero{display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:center;padding:18px 0 8px}
+.hero p{font-size:1.1rem;color:var(--soft);max-width:460px}.hero .btn{margin:6px 8px 0 0}
+.heroimg{background:#fff;padding:10px;border-radius:8px;box-shadow:0 10px 36px rgba(47,44,58,.14)}.heroimg img{border-radius:4px;width:100%}
+.strip{margin-top:30px;background:rgba(255,255,255,.8);border:1px solid var(--line);border-radius:8px;padding:16px 20px;display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+@media(max-width:760px){.hero{grid-template-columns:1fr}}
+</style>
+<section class="view" id="v-home">
+  <div class="hero">
+    <div><h1 id="h-title"></h1><p id="h-text"></p>
+    <a class="btn go" href="#gallery">View the gallery</a><a class="btn alt" href="#cards" id="h-cards">Cards</a></div>
+    <div class="heroimg" id="hero"></div>
+  </div>
+  <div class="strip" id="h-strip"></div>
+  <div class="divider" data-div style="margin-top:34px"></div>
+  <h2>Recent work</h2>
+  <div class="grid" id="home-grid"></div>
+</section>
+
+<!-- GALLERY / CARDS -->
+<section class="view" id="v-gallery">
+  <h2>Watercolor gallery</h2><p class="lead">Select a painting to view it larger and see availability.</p><div class="divider" data-div></div>
+  <div class="chips" id="g-chips"></div><div class="grid" id="g-grid"></div>
+</section>
+<section class="view" id="v-cards">
+  <h2>Inspiration &amp; greeting cards</h2><p class="lead">Small original watercolors, printed or painted on card stock. Select a card to purchase or ask about it.</p><div class="divider" data-div></div>
+  <div class="chips" id="c-chips"></div><div class="grid" id="c-grid"></div>
+</section>
+
+<!-- ABOUT -->
+<style>.about{display:grid;grid-template-columns:1fr 280px;gap:32px;align-items:start;max-width:900px}.about img{border-radius:8px;box-shadow:0 8px 28px rgba(47,44,58,.14)}@media(max-width:760px){.about{grid-template-columns:1fr}}</style>
+<section class="view" id="v-about">
+  <h2 id="a-title"></h2><div class="divider" data-div></div>
+  <div class="about"><div id="a-body"></div><div id="a-img"></div></div>
+</section>
+
+<!-- CONTACT + COMMISSIONS -->
+<style>
+.cgrid{display:grid;grid-template-columns:290px 1fr;gap:28px;align-items:start;margin-top:18px}
+@media(max-width:860px){.cgrid{grid-template-columns:1fr}}
+.dl2 dt{font-weight:700;font-size:.78rem;text-transform:uppercase;letter-spacing:.6px;color:var(--soft);margin-top:14px}.dl2 dd{margin:2px 0 0}.dl2 dt:first-child{margin-top:0}
+.steps2{counter-reset:s;list-style:none;padding:0;margin:14px 0}.steps2 li{counter-increment:s;position:relative;padding:0 0 14px 44px}
+.steps2 li::before{content:counter(s);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;border:1px solid var(--accent);color:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem}
+.steps2 b{display:block}
+table.plain{border-collapse:collapse;width:100%;max-width:420px;background:#fff;border-radius:6px;overflow:hidden}
+table.plain th,table.plain td{padding:8px 12px;text-align:left;border-bottom:1px solid var(--line);font-size:.92rem}
+.status{display:inline-block;font-size:.75rem;font-weight:700;letter-spacing:.4px;text-transform:uppercase;padding:2px 10px;border-radius:4px}
+.status.open{background:var(--mint);color:#27573a}.status.closed{background:var(--blush);color:#7a2f47}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}@media(max-width:560px){.two{grid-template-columns:1fr}}
+.pane{max-width:700px}
+</style>
+<section class="view" id="v-contact">
+  <h2>Contact</h2><p class="lead">Questions about a piece, a purchase or a custom commission: reach out below.</p>
+  <div class="cgrid">
+    <aside class="card" id="ct-details" style="max-width:none"></aside>
+    <div>
+      <div class="tabs" role="tablist"><button class="tab" data-ct="message" role="tab">Send a message</button><button class="tab" data-ct="commission" role="tab" id="tab-comm">Commissions</button></div>
+      <div class="pane" id="ct-message">
+        <form class="card" id="contact-form" style="max-width:none">
+          <div class="two"><div><label for="mn">Your name</label><input id="mn" required></div><div><label for="me">Email</label><input id="me" type="email" required></div></div>
+          <label for="mtopic">Topic</label>
+          <select id="mtopic"><option>Question about a piece</option><option>Purchase or shipping</option><option>Prints, licensing or wholesale</option><option>Press or collaboration</option><option>Something else</option></select>
+          <label for="mm">Message</label><textarea id="mm" required></textarea>
+          <p style="margin:16px 0 0"><button class="btn go" type="submit">Send message</button></p>
+          <p id="cmsg" role="status" class="note"></p>
+        </form>
+      </div>
+      <div class="pane" id="ct-commission" hidden>
+        <div class="row" style="justify-content:space-between"><h3 style="font-size:1.5rem">Commissions</h3><span class="status" id="c-status"></span></div>
+        <p id="c-intro" class="lead"></p>
+        <h3 style="margin-top:20px">How it works</h3>
+        <ol class="steps2" id="c-steps"></ol>
+        <h3>Starting prices</h3>
+        <table class="plain" id="c-sizes"></table>
+        <p class="note">Final pricing depends on subject, detail and size. You will receive a written quote before any deposit.</p>
+        <h3 style="margin-top:20px">Terms</h3>
+        <div id="c-terms"></div>
+        <div id="c-form-wrap">
+          <form class="card" id="comm-form" style="max-width:none;margin-top:20px">
+            <h3>Request a commission</h3>
+            <div class="two"><div><label for="cfn">Your name</label><input id="cfn" required></div><div><label for="cfe">Email</label><input id="cfe" type="email" required></div></div>
+            <div class="two"><div><label for="cfp">Phone (optional)</label><input id="cfp" type="tel"></div><div><label for="cft">Project type</label>
+              <select id="cft"><option>Landscape or scene</option><option>Floral or botanical</option><option>Home or place</option><option>Pet portrait</option><option>Gift or special occasion</option><option>Custom card set</option><option>Something else</option></select></div></div>
+            <div class="two"><div><label for="cfs">Approximate size</label><select id="cfs"></select></div>
+            <div><label for="cfb">Budget</label><select id="cfb"><option>Under $100</option><option>$100 to $250</option><option>$250 to $500</option><option>$500 or more</option><option>Not sure yet</option></select></div></div>
+            <label for="cfd">Needed by (optional)</label><input id="cfd" type="date">
+            <label for="cfx">Tell Neely about your idea</label><textarea id="cfx" required placeholder="Subject, colors, mood, where it will hang, any special meaning."></textarea>
+            <label for="cfr">Reference image (optional)</label><input id="cfr" type="file" accept="image/*">
+            <p class="note" id="cf-note"></p>
+            <p style="margin:14px 0 0"><button class="btn go" type="submit">Send commission request</button></p>
+            <p id="cfmsg" role="status" class="note"></p>
+          </form>
+        </div>
+        <p id="c-closed" class="card" style="max-width:none;margin-top:20px" hidden>Commissions are not open right now. Use the Send a message tab to ask about the waiting list.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MEMBER ZONE -->
+<style>
+.drop{border:2px dashed var(--leaf);border-radius:10px;padding:26px;text-align:center;background:rgba(219,232,214,.45);cursor:pointer}
+.drop.over{background:var(--sage)}.drop p{margin:4px 0;color:var(--soft)}
+.staged{display:grid;grid-template-columns:120px 1fr;gap:16px;background:rgba(255,255,255,.85);border-radius:8px;padding:14px;margin-top:14px;box-shadow:0 2px 12px rgba(47,44,58,.08)}
+.staged img{width:120px;border-radius:4px}.f2{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:0 12px}
+.mgr{width:100%;border-collapse:collapse;margin-top:12px;background:rgba(255,255,255,.85);border-radius:8px;overflow:hidden}
+.mgr th,.mgr td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);font-size:.9rem;vertical-align:middle}
+.mgr img{width:52px;height:52px;object-fit:cover;border-radius:4px}.mgr input,.mgr select{padding:5px 8px;font-size:.88rem}
+.mwrap{overflow-x:auto}
+.pcard{max-width:none;margin-top:12px}.check{display:flex;gap:10px;align-items:center;font-weight:500}.check input{width:auto}
+.sw{display:inline-block;width:34px;height:34px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px var(--line);cursor:pointer;margin-right:8px}.sw.on{box-shadow:0 0 0 2px var(--ink)}
+.inq{background:rgba(255,255,255,.88);border-radius:8px;padding:16px;margin-top:12px;box-shadow:0 2px 12px rgba(47,44,58,.08)}
+.inq h4{margin:0;font-size:1rem}.inq dl{display:grid;grid-template-columns:130px 1fr;gap:2px 12px;margin:10px 0;font-size:.9rem}.inq dt{color:var(--soft)}.inq dd{margin:0;white-space:pre-wrap}
+.inq img{max-width:180px;border-radius:4px;margin:6px 0}
+.badge{display:inline-block;min-width:20px;padding:0 6px;border-radius:10px;background:var(--accent);color:#fff;font-size:.72rem;font-weight:700;margin-left:6px;text-align:center}
+#saved{font-size:.85rem;color:#2e6a45;font-weight:600;min-height:1.2em}
+textarea.tall{min-height:150px}
+</style>
+<section class="view" id="v-member">
+  <div id="m-login">
+    <h2>Member zone</h2><p class="lead">Neely signs in here to manage the gallery, orders, inquiries and site content.</p>
+    <form class="card" id="login-form" style="margin-top:16px">
+      <label for="lp">Password</label><input id="lp" type="password" autocomplete="current-password">
+      <p class="note">Test build only: the password is <b>neely</b>. This is not real security. Real sign-in comes with the full build.</p>
+      <p style="margin:12px 0 0"><button class="btn go" type="submit">Sign in</button> <span id="lerr" class="err"></span></p>
+    </form>
+  </div>
+  <div id="m-app" hidden>
+    <div class="row" style="justify-content:space-between"><h2>Studio dashboard</h2><div class="row"><span id="saved" role="status"></span><button class="btn alt sm" id="logout">Sign out</button></div></div>
+    <div class="tabs" id="mtabs" role="tablist"></div>
+
+    <!-- Work -->
+    <div id="mt-work">
+      <h3>Add new work</h3>
+      <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose images to upload"><b>Drop images here, or tap to choose or take a photo</b><p>JPG, PNG or WebP. Several at once is fine.</p></div>
+      <input type="file" id="file" accept="image/*" multiple hidden>
+      <p id="uerr" class="err" role="alert"></p>
+      <div id="staged"></div>
+      <div class="row" id="stage-actions" style="margin-top:14px" hidden>
+        <button class="btn go" id="pub">Publish all</button><button class="btn" id="draftall">Save as drafts</button><button class="btn alt" id="clr">Clear</button>
+      </div>
+      <h3 style="margin-top:32px">All work</h3>
+      <p class="note" id="store-note"></p>
+      <div class="mwrap"><table class="mgr" id="mgr"></table></div>
+    </div>
+
+    <!-- Orders -->
+    <div id="mt-orders" hidden>
+      <h3>Orders</h3>
+      <p class="note">Zelle payments go from the buyer's bank straight to Neely's. Check your bank app, then mark the order Paid here.</p>
+      <div class="mwrap"><table class="mgr" id="ord"></table></div>
+    </div>
+
+    <!-- Inquiries -->
+    <div id="mt-inq" hidden>
+      <h3>Inquiries</h3>
+      <div class="chips" id="inq-chips"></div>
+      <div id="inq-list"></div>
+    </div>
+
+    <!-- Content -->
+    <div id="mt-content" hidden>
+      <div class="card pcard"><h3>Branding</h3>
+        <label>Site name</label><input data-site="name">
+        <label>Tagline</label><input data-site="tagline">
+        <label>Footer note</label><input data-site="footer"></div>
+      <div class="card pcard"><h3>Home page</h3>
+        <label>Headline</label><input data-site="heroTitle">
+        <label>Intro text</label><textarea data-site="heroText"></textarea></div>
+      <div class="card pcard"><h3>About page</h3>
+        <label>Page title</label><input data-site="aboutTitle">
+        <label>Text (blank line between paragraphs)</label><textarea class="tall" data-site="aboutBody"></textarea>
+        <label>Photo</label>
+        <div class="row"><input type="file" id="about-file" accept="image/*" style="max-width:320px"><button class="btn alt sm" id="about-rm">Remove photo</button></div></div>
+      <div class="card pcard"><h3>Contact details</h3>
+        <div class="two"><div><label>Email</label><input data-site="contact.email" type="email"></div><div><label>Phone</label><input data-site="contact.phone"></div></div>
+        <label>Location</label><input data-site="contact.location">
+        <div class="two"><div><label>Hours</label><input data-site="contact.hours"></div><div><label>Typical reply time</label><input data-site="contact.response"></div></div>
+        <div class="two"><div><label>Instagram link</label><input data-site="contact.instagram" placeholder="https://"></div><div><label>Facebook link</label><input data-site="contact.facebook" placeholder="https://"></div></div>
+        <label>Pinterest link</label><input data-site="contact.pinterest" placeholder="https://"></div>
+    </div>
+
+    <!-- Commissions -->
+    <div id="mt-comm" hidden>
+      <div class="card pcard"><h3>Commission settings</h3>
+        <label class="check"><input type="checkbox" data-site="comm.open"> Accepting commission requests</label>
+        <div class="two"><div><label>Deposit (%)</label><input type="number" min="0" max="100" data-site="comm.deposit"></div><div><label>Typical turnaround</label><input data-site="comm.lead"></div></div>
+        <label>Introduction shown on the page</label><textarea data-site="comm.intro"></textarea>
+        <label>Terms shown on the page (blank line between paragraphs)</label><textarea class="tall" data-site="comm.terms"></textarea></div>
+      <div class="card pcard"><h3>Starting prices</h3><div id="sizes"></div>
+        <p><button class="btn alt sm" id="sz-add">Add a size</button></p></div>
+    </div>
+
+    <!-- Settings -->
+    <div id="mt-settings" hidden>
+      <div class="card pcard"><h3>Payments: Zelle</h3>
+        <label class="check"><input type="checkbox" id="pz-on"> Show "Buy with Zelle" on available pieces that have a price</label>
+        <label for="pz-name">Name buyers will see</label><input id="pz-name">
+        <label for="pz-contact">Zelle email or mobile number</label><input id="pz-contact">
+        <p class="note">Use the email or phone registered with Zelle at Neely's bank. The starting value is a placeholder. While it ends in example.com, buyers see a "do not send real money" warning.</p></div>
+      <div class="card pcard"><h3>Appearance</h3>
+        <label>Accent color</label>
+        <div id="swatches"></div>
+        <label class="check" style="margin-top:14px"><input type="checkbox" data-site="theme.anim"> Animated watercolor background</label>
+        <label class="check"><input type="checkbox" data-site="theme.botanical"> Watercolor flowers on the background</label></div>
+      <div class="card pcard"><h3>Pages and announcement</h3>
+        <label class="check"><input type="checkbox" data-site="show.cards"> Show the Cards page</label>
+        <label class="check"><input type="checkbox" data-site="show.commissions"> Show the Commissions page</label>
+        <label class="check" style="margin-top:14px"><input type="checkbox" data-site="banner.on"> Show an announcement bar at the top</label>
+        <label>Announcement text</label><input data-site="banner.text" placeholder="Example: Holiday cards are in stock."></div>
+      <div class="card pcard"><h3>Backup and restore</h3>
+        <p class="note">This test build keeps data only in this browser. Copy a backup to keep a safe copy, or paste one to restore it.</p>
+        <div class="row"><button class="btn" id="bk-make">Create backup</button><button class="btn alt" id="bk-copy">Copy</button><button class="btn alt" id="bk-restore">Restore from pasted backup</button></div>
+        <textarea id="bk-text" class="tall" style="margin-top:10px" aria-label="Backup data"></textarea><p id="bk-msg" class="note" role="status"></p></div>
+      <p><button class="btn alt sm" id="reset">Reset all test data</button></p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer><div class="divider c" data-div></div><div id="f-text"></div><div class="fl"><a href="#member">Studio login</a></div></footer>
+
+<!-- Lightbox, checkout, editor -->
+<style>
+#lb{position:fixed;inset:0;z-index:50;background:rgba(47,44,58,.5);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:16px}
+#lb.on{display:flex}.lbc{background:var(--paper);border-radius:10px;max-width:880px;width:100%;max-height:94vh;overflow:auto;padding:14px;display:grid;grid-template-columns:1.4fr 1fr;gap:20px}
+.lbc img{width:100%;border-radius:4px}.lbc .t{padding:8px 8px 8px 0}.lbx{float:right}
+.lbc.one{grid-template-columns:1fr;max-width:600px;padding:22px}
+.steps{padding-left:20px}.steps li{margin:10px 0}
+code{background:var(--butter);padding:1px 8px;border-radius:4px;word-break:break-all}
+.warn{background:var(--butter);padding:8px 12px;border-radius:6px;font-size:.88rem}
+@media(max-width:700px){.lbc{grid-template-columns:1fr}}
+</style>
+<div id="lb" role="dialog" aria-modal="true" aria-label="Details"><div class="lbc" id="lbc"></div></div>
+
+<script>
+// ---------- Storage (localStorage with in-memory fallback) ----------
+var mem={}, KEY='neely-mvp-v2', AUTH='neely-mvp-auth', PAYKEY='neely-mvp-pay-v1', ORDKEY='neely-mvp-orders-v1', SITEKEY='neely-mvp-site-v1', INQKEY='neely-mvp-inq-v1';
+function load(k){ try{ var v=localStorage.getItem(k); if(v!==null) return v; }catch(e){} return mem[k]===undefined?null:mem[k]; }
+function save(k,v){ mem[k]=v; try{ localStorage.setItem(k,v); return true; }catch(e){ return false; } }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function uid(){ return 'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
+function safeUrl(u){ return /^https?:\/\//i.test(u||'')?u:''; }
+function paras(t){ return String(t||'').split(/\n\s*\n/).filter(function(p){return p.trim();}).map(function(p){return '<p>'+esc(p.trim()).replace(/\n/g,'<br>')+'</p>';}).join(''); }
+var $=function(s){return document.querySelector(s);};
+function getp(o,p){ return p.split('.').reduce(function(a,k){return a&&a[k];},o); }
+function setp(o,p,v){ var ks=p.split('.'),l=ks.pop(); ks.reduce(function(a,k){return a[k];},o)[l]=v; }
+function merge(d,s){ if(!s||typeof s!=='object') return d; Object.keys(s).forEach(function(k){ if(d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k])) merge(d[k],s[k]); else d[k]=s[k]; }); return d; }
+
+// ---------- Botanical line-art ----------
+var skN=0;
+function rng(s){ return function(){ s=(s*9301+49297)%233280; return s/233280; }; }
+function f1(n){ return n.toFixed(1); }
+var PET='M0 0C-24 -14 -26 -50 0 -62C26 -50 24 -14 0 0Z', LEAF='M0 0C10 -9 28 -11 44 -2C28 9 10 9 0 0Z';
+function flower(w,pal,seed,n){
+  var id='wc'+(skN++), r=rng(seed*53+7), i, ang, sc, col, g='', dots='';
+  var sx=100+(r()-.5)*24, ex=100+(r()-.5)*24;
+  var stem='<path d="M100 140C'+f1(sx-34)+' 190 '+f1(sx+28)+' 244 '+f1(ex)+' 298" stroke="#6f9a76" stroke-width="3.4" fill="none" stroke-opacity=".5" stroke-linecap="round"/>';
+  var leaves='<g transform="translate(101 214) rotate(-32) scale(1.15)"><path d="'+LEAF+'" fill="#7fae86" fill-opacity=".42" stroke="#5f8a6a" stroke-opacity=".5" stroke-width=".8"/><path d="'+LEAF+'" fill="#5f8a6a" fill-opacity=".22" transform="scale(.6 .5)"/></g>'
+    +'<g transform="translate(98 250) scale(-1 1) rotate(-26)"><path d="'+LEAF+'" fill="#8fbb94" fill-opacity=".4" stroke="#5f8a6a" stroke-opacity=".5" stroke-width=".8"/></g>';
+  for(i=0;i<n;i++){
+    ang=360/n*i+(r()-.5)*20; sc=.82+r()*.34; col=pal[i%2];
+    g+='<g transform="translate(100 92) rotate('+f1(ang)+') scale('+f1(sc)+')"><path d="'+PET+'" fill="'+col+'" fill-opacity=".5" stroke="'+pal[2]+'" stroke-opacity=".5" stroke-width="1"/><path d="'+PET+'" fill="'+pal[2]+'" fill-opacity=".2" transform="scale(.5)"/></g>';
+  }
+  for(i=0;i<7;i++) dots+='<circle cx="'+f1(100+(r()-.5)*16)+'" cy="'+f1(92+(r()-.5)*16)+'" r="'+f1(1+r()*1.4)+'" fill="#b8741f" fill-opacity=".6"/>';
+  return '<svg viewBox="0 0 200 300" width="'+w+'" height="'+(w*1.5)+'" aria-hidden="true"><defs><filter id="'+id+'" x="-15%" y="-15%" width="130%" height="130%"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="3" seed="'+(seed*3+1)+'" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="6" result="d"/><feGaussianBlur in="d" stdDeviation=".7"/></filter></defs><g filter="url(#'+id+')">'+stem+leaves+g+'<circle cx="100" cy="92" r="10" fill="#f0c24a" fill-opacity=".75"/><circle cx="100" cy="92" r="4.5" fill="#d98a2b" fill-opacity=".6"/>'+dots+'</g></svg>';
+}
+var PAL={rose:['#e89ab5','#f2b8c9','#c8587f'],peach:['#f4b08c','#f8cdb4','#d9784a'],lav:['#b9a3dd','#d3c4ea','#8467b8'],butter:['#f3d26b','#f7e3a0','#d9a21f'],blue:['#8fb8de','#b5d2ea','#4f86b5']};
+function blossomMark(){ var p='',i; for(i=0;i<5;i++) p+='<ellipse cx="0" cy="-6" rx="3.6" ry="6.4" transform="rotate('+(72*i)+')" fill="#e89ab5" fill-opacity=".55" stroke="#c8587f" stroke-opacity=".5" stroke-width=".6"/>'; return '<svg viewBox="-13 -13 26 26" width="24" height="24" aria-hidden="true"><g>'+p+'<circle r="2.2" fill="#f0c24a" fill-opacity=".8"/></g></svg>'; }
+function dressUp(){
+  $('#botan').innerHTML='<div style="left:-34px;top:90px;rotate:12deg">'+flower(210,PAL.peach,3,6)+'</div>'+
+    '<div style="right:-34px;bottom:-80px;rotate:-10deg">'+flower(310,PAL.rose,5,7)+'</div>'+
+    '<div style="right:170px;bottom:-130px;rotate:8deg">'+flower(220,PAL.lav,9,5)+'</div>'+
+    '<div style="right:16px;top:100px;rotate:14deg">'+flower(150,PAL.blue,12,6)+'</div>'+
+    '<div style="left:44%;top:-120px;rotate:180deg">'+flower(170,PAL.butter,15,8)+'</div>';
+  document.querySelectorAll('[data-div]').forEach(function(d){ d.innerHTML='<span class="dl"></span>'+blossomMark()+'<span class="dl r"></span>'; });
+}
+
+// ---------- Defaults and state ----------
+var SITE_DEF={
+  name:"Neely's Artistic Creations", tagline:'Original hand-painted watercolors',
+  heroTitle:'Original watercolors by Neely',
+  heroText:'Hand-painted landscapes, florals and cards, available as originals and by commission.',
+  aboutTitle:'About Neely',
+  aboutBody:"Placeholder biography. Replace this with Neely's story, training and what inspires her work.\n\nPlaceholder artist statement. Describe the materials, process and themes that run through the paintings.",
+  aboutImg:'',
+  contact:{email:'hello@example.com',phone:'(555) 010-0123',location:'City, State (studio visits by appointment)',hours:'Monday to Friday, 10 am to 4 pm',response:'two business days',instagram:'',facebook:'',pinterest:''},
+  banner:{on:false,text:''}, footer:'All artwork is original and copyrighted by the artist.',
+  theme:{accent:'#a65d7a',anim:true,botanical:true}, show:{cards:true,commissions:true},
+  comm:{open:true,deposit:'50',lead:'4 to 6 weeks',
+    intro:'Neely paints custom watercolors from your idea: a place that matters, a bouquet, a pet, or a one-of-a-kind gift.',
+    sizes:[{size:'5 x 7 in',from:'75'},{size:'8 x 10 in',from:'150'},{size:'11 x 14 in',from:'260'},{size:'16 x 20 in',from:'420'}],
+    terms:'Placeholder terms. A deposit secures your place in the schedule and is applied to the final price.\n\nRevisions to the initial sketch are welcome before painting begins. The balance is due before the finished painting ships or is collected.'}
+};
+var items, pay, orders, site, inquiries;
+function parse(k){ try{ return JSON.parse(load(k)||'null'); }catch(e){ return null; } }
+function seedAll(){ items=seed(); orders=[]; inquiries=[]; pay={on:true,name:'Neely',contact:'neely-zelle@example.com'}; site=JSON.parse(JSON.stringify(SITE_DEF)); }
+
+function paint(seed,w,h){
+  var pal=['#f5a9c2','#f9c6a5','#fbe08a','#a8dfc0','#9ccbee','#c2b0e8'], r=seed*9301+49297, out='';
+  function rnd(){ r=(r*9301+49297)%233280; return r/233280; }
+  for(var i=0;i<7;i++) out+='<ellipse cx="'+Math.round(rnd()*w)+'" cy="'+Math.round(rnd()*h)+'" rx="'+Math.round(w*(.15+rnd()*.3))+'" ry="'+Math.round(h*(.12+rnd()*.28))+'" fill="'+pal[Math.floor(rnd()*pal.length)]+'" opacity="'+(.45+rnd()*.4).toFixed(2)+'" transform="rotate('+Math.round(rnd()*80-40)+' '+(w/2)+' '+(h/2)+')"/>';
+  var svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'"><defs><filter id="b" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="'+Math.round(w/16)+'"/></filter><filter id="g"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="3" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="22"/></filter></defs><rect width="100%" height="100%" fill="#fffdf9"/><g filter="url(#g)"><g filter="url(#b)">'+out+'</g></g></svg>';
+  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+}
+function seed(){
+  var W=[['Morning Bloom','Florals','A first light wash of peony pink.','8 x 10 in'],['Quiet Harbor','Landscapes','Boats resting under a lavender sky.','11 x 14 in'],['After the Rain','Skies','Cool blues bleeding into warm peach.','9 x 12 in'],['Meadow Hum','Florals','Wildflowers, loosely and happily.','8 x 8 in'],['Lilac Hour','Skies','The sky just before it goes dark.','10 x 14 in'],['Mint Valley','Landscapes','Rolling hills in soft green.','9 x 12 in']];
+  var C=[['You Are Enough','Inspiration','A small reminder in watercolor.','5 x 7 in'],['Happy Birthday, Friend','Greeting','A floral birthday card.','5 x 7 in'],['Keep Going','Inspiration','For a hard Monday.','4 x 6 in']];
+  var WP=[120,185,95,70,150,110], CP=[8,8,6], list=[], n=1;
+  W.forEach(function(a,i){ list.push({id:uid()+i,kind:'watercolor',title:a[0],subject:a[1],desc:a[2],size:a[3],year:'2026',price:String(WP[i]),status:i==2?'Sold':'Available',alt:'Abstract watercolor wash titled '+a[0],img:paint(n++,640,i%2?520:760),featured:i<3,draft:false}); });
+  C.forEach(function(a,i){ list.push({id:uid()+'c'+i,kind:'card',title:a[0],subject:a[1],desc:a[2],size:a[3],year:'2026',price:String(CP[i]),status:'Available',alt:'Watercolor card titled '+a[0],img:paint(n++,520,680),featured:false,draft:false}); });
+  return list;
+}
+items=parse(KEY); pay=parse(PAYKEY); orders=parse(ORDKEY); inquiries=parse(INQKEY);
+site=merge(JSON.parse(JSON.stringify(SITE_DEF)),parse(SITEKEY));
+if(!items){ items=seed(); } if(!pay){ pay={on:true,name:'Neely',contact:'neely-zelle@example.com'}; } if(!orders) orders=[]; if(!inquiries) inquiries=[];
+function persist(){
+  var ok=save(KEY,JSON.stringify(items)); save(PAYKEY,JSON.stringify(pay)); save(ORDKEY,JSON.stringify(orders)); save(SITEKEY,JSON.stringify(site)); save(INQKEY,JSON.stringify(inquiries));
+  var n=$('#store-note'); if(n) n.textContent= ok?'Changes are saved in this browser.':'Storage is full or blocked. Changes last only until you close this page.'; return ok;
+}
+var flashT; function flash(msg){ var s=$('#saved'); s.textContent=msg||'Saved'; clearTimeout(flashT); flashT=setTimeout(function(){s.textContent='';},1800); }
+
+// ---------- Public rendering ----------
+function find(id){ return items.filter(function(x){return x.id===id;})[0]; }
+function live(kind){ return items.filter(function(i){return i.kind===kind&&!i.draft;}); }
+function priceStr(i){ return Number(i.price)>0?'$'+Number(i.price):''; }
+function canBuy(i){ return pay.on&&i.status==='Available'&&Number(i.price)>0; }
+function isTest(){ return !pay.contact||/example\.com\s*$/i.test(pay.contact); }
+function tagFor(s){ if(s==='Available') return ''; var c=s==='Sold'?'sold':s==='Reserved'?'res':'nfs'; return '<span class="tag '+c+'">'+esc(s)+'</span>'; }
+function tile(i){ return '<button class="tile" data-id="'+esc(i.id)+'"><img src="'+i.img+'" alt="'+esc(i.alt||i.title)+'" loading="lazy"><h3>'+esc(i.title)+tagFor(i.status)+'</h3><small>'+esc(i.subject||'')+(i.size?' · '+esc(i.size):'')+'</small>'+(priceStr(i)?'<div class="price">'+priceStr(i)+'</div>':'')+'</button>'; }
+var filt={watercolor:'All',card:'All'};
+function renderGrid(kind,gridSel,chipSel){
+  var all=live(kind), subs=['All'].concat(all.map(function(i){return i.subject;}).filter(function(s,x,a){return s&&a.indexOf(s)===x;}));
+  if(subs.indexOf(filt[kind])<0) filt[kind]='All';
+  $(chipSel).innerHTML=subs.map(function(s){return '<button class="chip'+(s===filt[kind]?' on':'')+'" data-k="'+kind+'" data-s="'+esc(s)+'">'+esc(s)+'</button>';}).join('');
+  var shown=all.filter(function(i){return filt[kind]==='All'||i.subject===filt[kind];});
+  $(gridSel).innerHTML=shown.length?shown.map(tile).join(''):'<div class="empty">Nothing here yet. Please check back soon.</div>';
+}
+function renderPublic(){
+  var vis=items.filter(function(i){return !i.draft&&(site.show.cards||i.kind!=='card');});
+  var feat=vis.filter(function(i){return i.featured;}), pool=feat.length?feat:vis;
+  $('#hero').innerHTML=pool[0]?'<img src="'+pool[0].img+'" alt="'+esc(pool[0].alt||pool[0].title)+'">':'';
+  $('#home-grid').innerHTML=pool.length?pool.slice(0,6).map(tile).join(''):'<div class="empty">New work is on its way.</div>';
+  renderGrid('watercolor','#g-grid','#g-chips'); renderGrid('card','#c-grid','#c-chips');
+}
+function renderComm(){
+  var c=site.comm, ct=site.contact;
+  $('#c-status').textContent=c.open?'Open':'Closed'; $('#c-status').className='status '+(c.open?'open':'closed');
+  $('#c-intro').textContent=c.intro;
+  var dep=Number(c.deposit)>0?'A '+esc(c.deposit)+'% deposit by Zelle secures your place in the schedule.':'A deposit may be requested before work begins.';
+  $('#c-steps').innerHTML=[['Inquiry','Share your idea, size, budget and timing using the request form below.'],['Consultation','Neely replies by email within '+esc(ct.response)+' to discuss the subject, palette and a written quote.'],['Deposit',dep],['Painting','Neely paints your piece. Typical turnaround: '+esc(c.lead)+'.'],['Delivery','The balance is paid, then the painting ships or is collected.']].map(function(s){return '<li><b>'+s[0]+'</b>'+s[1]+'</li>';}).join('');
+  $('#c-sizes').innerHTML='<tr><th>Size</th><th>Starting at</th></tr>'+(c.sizes||[]).map(function(r){return '<tr><td>'+esc(r.size)+'</td><td>$'+esc(r.from)+'</td></tr>';}).join('');
+  $('#c-terms').innerHTML=paras(c.terms);
+  $('#cfs').innerHTML=(c.sizes||[]).map(function(r){return '<option>'+esc(r.size)+'</option>';}).join('')+'<option>Custom or not sure</option>';
+  $('#c-form-wrap').hidden=!c.open; $('#c-closed').hidden=!!c.open;
+}
+function renderContact(){
+  var c=site.contact, h='<dl class="dl2">';
+  if(c.email) h+='<dt>Email</dt><dd><a href="mailto:'+esc(c.email)+'">'+esc(c.email)+'</a></dd>';
+  if(c.phone) h+='<dt>Phone</dt><dd>'+esc(c.phone)+'</dd>';
+  if(c.location) h+='<dt>Studio</dt><dd>'+esc(c.location)+'</dd>';
+  if(c.hours) h+='<dt>Hours</dt><dd>'+esc(c.hours)+'</dd>';
+  if(c.response) h+='<dt>Reply time</dt><dd>Usually within '+esc(c.response)+'</dd>';
+  var soc=[['Instagram',c.instagram],['Facebook',c.facebook],['Pinterest',c.pinterest]].filter(function(s){return safeUrl(s[1]);});
+  if(soc.length) h+='<dt>Follow</dt><dd>'+soc.map(function(s){return '<a href="'+esc(safeUrl(s[1]))+'">'+s[0]+'</a>';}).join(' · ')+'</dd>';
+  $('#ct-details').innerHTML=h+'</dl>';
+}
+function applySite(){
+  document.title=site.name+' (MVP)'; $('#logo-text').textContent=site.name;
+  $('#h-title').textContent=site.heroTitle; $('#h-text').textContent=site.heroText;
+  $('#a-title').textContent=site.aboutTitle; $('#a-body').innerHTML=paras(site.aboutBody);
+  $('#a-img').innerHTML=site.aboutImg?'<img src="'+site.aboutImg+'" alt="Portrait of the artist">':'';
+  $('#f-text').innerHTML=esc(site.name)+'. '+esc(site.footer);
+  var a=$('#ann'); a.hidden=!(site.banner.on&&site.banner.text); a.textContent=site.banner.text;
+  document.documentElement.style.setProperty('--accent',site.theme.accent);
+  document.body.classList.toggle('noanim',!site.theme.anim); document.body.classList.toggle('nobotan',!site.theme.botanical);
+  document.querySelector('#nav [data-r=cards]').hidden=!site.show.cards; $('#h-cards').hidden=!site.show.cards;
+  document.querySelector('#nav [data-r=commissions]').hidden=!site.show.commissions; $('#tab-comm').hidden=!site.show.commissions;
+  $('#h-strip').hidden=!site.show.commissions;
+  $('#h-strip').innerHTML='<div><b>Commissions '+(site.comm.open?'are open':'are currently closed')+'</b><div class="note">'+(site.comm.open?'Custom watercolors from $'+esc((site.comm.sizes[0]||{}).from||'')+'. Typical turnaround: '+esc(site.comm.lead)+'.':'Contact Neely to join the waiting list.')+'</div></div><a class="btn '+(site.comm.open?'go':'alt')+'" href="#'+(site.comm.open?'commissions':'contact')+'">'+(site.comm.open?'Start a commission':'Get in touch')+'</a>';
+  renderContact(); renderComm(); renderPublic();
+}
+
+// ---------- Routing ----------
+var ROUTES=['home','gallery','cards','commissions','about','contact','member'];
+function ctTab(t){ $('#ct-message').hidden=t!=='message'; $('#ct-commission').hidden=t!=='commission'; document.querySelectorAll('[data-ct]').forEach(function(b){b.classList.toggle('on',b.dataset.ct===t);}); }
+function route(){
+  var r=(location.hash||'#home').slice(1); if(ROUTES.indexOf(r)<0) r='home';
+  if((r==='cards'&&!site.show.cards)||(r==='commissions'&&!site.show.commissions)) r='home';
+  var v=(r==='commissions')?'contact':r;
+  document.querySelectorAll('.view').forEach(function(x){x.classList.toggle('on',x.id==='v-'+v);});
+  document.querySelectorAll('#nav a').forEach(function(a){a.classList.toggle('on',a.dataset.r===r);});
+  if(v==='contact') ctTab(r==='commissions'?'commission':'message');
+  if(r==='member') showMember(); window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',route);
+
+// ---------- Lightbox, filters, checkout ----------
+function closeLb(){ $('#lb').classList.remove('on'); }
+function askAbout(id){ var i=find(id); closeLb(); location.hash='#contact'; if(i) $('#mm').value='I would like to ask about "'+i.title+'".'; }
+document.addEventListener('click',function(e){
+  var d=e.target.dataset||{};
+  if(d.copy){ var b=e.target; try{ navigator.clipboard.writeText(d.copy).then(function(){b.textContent='Copied';},function(){b.textContent='Copy blocked';}); }catch(x){ b.textContent='Copy blocked'; } return; }
+  if(d.buy){ openCheckout(d.buy); return; }
+  if(d.ask){ askAbout(d.ask); return; }
+  if(d.ct){ ctTab(d.ct); return; }
+  var t=e.target.closest('.tile'); if(t){ var i=find(t.dataset.id); if(i) openLb(i); return; }
+  var c=e.target.closest('.chip[data-k]'); if(c){ filt[c.dataset.k]=c.dataset.s; renderPublic(); return; }
+  if(e.target.id==='lb'||e.target.closest('.lbx')) closeLb();
+});
+document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeLb(); });
+function openLb(i){
+  var act=canBuy(i)?'<button class="btn go" data-buy="'+esc(i.id)+'">Buy with Zelle · '+priceStr(i)+'</button> <button class="btn alt" data-ask="'+esc(i.id)+'">Ask a question</button>':'<button class="btn go" data-ask="'+esc(i.id)+'">Ask about this piece</button>';
+  $('#lbc').className='lbc';
+  $('#lbc').innerHTML='<div><img src="'+i.img+'" alt="'+esc(i.alt||i.title)+'"></div><div class="t"><button class="btn alt sm lbx">Close</button><h2>'+esc(i.title)+'</h2><p>'+esc(i.desc||'')+'</p><p class="note">'+[i.subject,i.size,i.year].filter(Boolean).map(esc).join(' · ')+'</p><p>'+(priceStr(i)?'<span class="price" style="font-size:1.3rem">'+priceStr(i)+'</span> ':'')+tagFor(i.status)+'</p><p>'+act+'</p></div>';
+  $('#lb').classList.add('on');
+}
+function openCheckout(id){
+  var i=find(id); if(!i||!canBuy(i)) return;
+  var code='N-'+Math.random().toString(36).slice(2,6).toUpperCase(), memo='Neely - '+i.title+' ('+code+')', amt='$'+Number(i.price);
+  $('#lbc').className='lbc one';
+  $('#lbc').innerHTML='<div class="t"><button class="btn alt sm lbx">Close</button><h2>Pay with Zelle</h2><p class="lead">'+esc(i.title)+' · <b>'+amt+'</b></p>'
+   +(isTest()?'<p class="warn"><b>Test build:</b> the Zelle details below are a placeholder. Do not send real money.</p>':'')
+   +'<ol class="steps"><li>Open your bank or Zelle app and choose <b>Send</b>.</li>'
+   +'<li>Send to <b>'+esc(pay.name)+'</b> at <code>'+esc(pay.contact)+'</code> <button class="btn alt sm" data-copy="'+esc(pay.contact)+'">Copy</button></li>'
+   +'<li>Amount: <b>'+amt+'</b></li>'
+   +'<li>Add this note so Neely can match it: <code>'+esc(memo)+'</code> <button class="btn alt sm" data-copy="'+esc(memo)+'">Copy</button></li>'
+   +'<li>Return here and confirm that you sent it, below.</li></ol>'
+   +'<p class="note">Zelle payments generally cannot be undone, so only use the details shown here. Neely confirms your payment when it arrives.</p>'
+   +'<form id="pay-form" data-id="'+esc(i.id)+'" data-code="'+esc(code)+'"><label for="bn">Your name</label><input id="bn" required><label for="be">Your email</label><input id="be" type="email" required><label for="bt">Shipping address or pickup note</label><textarea id="bt"></textarea><p><button class="btn go" type="submit">I have sent the payment</button></p></form></div>';
+  $('#lb').classList.add('on');
+}
+function resize(file,max,q){
+  return new Promise(function(res,rej){
+    var fr=new FileReader(); fr.onerror=function(){rej();};
+    fr.onload=function(){ var im=new Image(); im.onerror=function(){rej();}; im.onload=function(){
+      var s=Math.min(1,max/Math.max(im.width,im.height)), c=document.createElement('canvas'); c.width=Math.round(im.width*s); c.height=Math.round(im.height*s);
+      c.getContext('2d').drawImage(im,0,0,c.width,c.height); res(c.toDataURL('image/jpeg',q)); }; im.src=fr.result; };
+    fr.readAsDataURL(file);
+  });
+}
+document.addEventListener('submit',function(e){
+  var f=e.target;
+  if(f.id==='pay-form'){ e.preventDefault(); var i=find(f.dataset.id); if(!i) return;
+    orders.unshift({id:uid(),code:f.dataset.code,itemId:i.id,title:i.title,price:String(Number(i.price)),name:$('#bn').value.trim(),email:$('#be').value.trim(),note:$('#bt').value.trim(),status:'Awaiting payment',when:new Date().toLocaleString()});
+    i.status='Reserved'; persist(); renderAll(); badges();
+    $('#lbc').innerHTML='<div class="t"><button class="btn alt sm lbx">Close</button><h2>Thank you</h2><p>Your order code is <code>'+esc(f.dataset.code)+'</code>. Neely will check for your Zelle payment and confirm by email. This piece is now reserved for you.</p><p class="note">Test build: nothing was emailed. The order now appears in the Member zone under Orders.</p></div>';
+  }
+  if(f.id==='contact-form'){ e.preventDefault();
+    inquiries.unshift({id:uid(),type:'message',name:$('#mn').value.trim(),email:$('#me').value.trim(),topic:$('#mtopic').value,message:$('#mm').value.trim(),status:'New',notes:'',when:new Date().toLocaleString()});
+    persist(); badges(); $('#cmsg').innerHTML='<span class="ok">Thank you. Your message was received.</span> (Test build: it appears in the Member zone under Inquiries; no email was sent.)'; f.reset(); }
+  if(f.id==='comm-form'){ e.preventDefault();
+    var file=$('#cfr').files[0], go=function(img){
+      inquiries.unshift({id:uid(),type:'commission',name:$('#cfn').value.trim(),email:$('#cfe').value.trim(),phone:$('#cfp').value.trim(),project:$('#cft').value,size:$('#cfs').value,budget:$('#cfb').value,needed:$('#cfd').value,message:$('#cfx').value.trim(),ref:img||'',status:'New',notes:'',when:new Date().toLocaleString()});
+      persist(); badges(); $('#cfmsg').innerHTML='<span class="ok">Thank you. Your commission request was received.</span> Neely will reply within '+esc(site.contact.response)+'. (Test build: no email was sent.)'; f.reset(); };
+    if(file){ resize(file,800,.75).then(go,function(){ $('#cfmsg').innerHTML='<span class="err">That image could not be read. Try a JPG or PNG, or send without it.</span>'; }); } else go('');
+  }
+});
+
+// ---------- Member zone ----------
+function authed(){ return load(AUTH)==='1'; }
+var TABS=[['work','Work'],['orders','Orders'],['inq','Inquiries'],['content','Content'],['comm','Commissions'],['settings','Settings']], curTab='work';
+function badges(){
+  var o=orders.filter(function(x){return x.status==='Awaiting payment';}).length, q=inquiries.filter(function(x){return x.status==='New';}).length;
+  $('#mtabs').innerHTML=TABS.map(function(t){ var n=t[0]==='orders'?o:t[0]==='inq'?q:0; return '<button class="tab'+(t[0]===curTab?' on':'')+'" data-mt="'+t[0]+'" role="tab">'+t[1]+(n?'<span class="badge">'+n+'</span>':'')+'</button>'; }).join('');
+  TABS.forEach(function(t){ $('#mt-'+t[0]).hidden=t[0]!==curTab; });
+}
+$('#mtabs').addEventListener('click',function(e){ var t=e.target.closest('[data-mt]'); if(t){ curTab=t.dataset.mt; badges(); } });
+function showMember(){ var a=authed(); $('#m-login').hidden=a; $('#m-app').hidden=!a; if(a){ badges(); fillForms(); renderMgr(); renderOrders(); renderInq(); renderSizes(); renderSwatches(); persist(); } }
+$('#login-form').addEventListener('submit',function(e){ e.preventDefault(); if($('#lp').value.trim().toLowerCase()==='neely'){ save(AUTH,'1'); $('#lp').value=''; $('#lerr').textContent=''; showMember(); } else $('#lerr').textContent='That password did not match.'; });
+$('#logout').addEventListener('click',function(){ save(AUTH,'0'); showMember(); });
+
+// Generic site-setting bindings
+function fillForms(){
+  document.querySelectorAll('[data-site]').forEach(function(el){ var v=getp(site,el.dataset.site); if(el.type==='checkbox') el.checked=!!v; else el.value=v==null?'':v; });
+  $('#pz-on').checked=!!pay.on; $('#pz-name').value=pay.name||''; $('#pz-contact').value=pay.contact||'';
+}
+$('#m-app').addEventListener('change',function(e){
+  var p=e.target.dataset.site; if(!p) return;
+  setp(site,p,e.target.type==='checkbox'?e.target.checked:e.target.value); persist(); applySite(); flash();
+});
+['pz-on','pz-name','pz-contact'].forEach(function(id){ $('#'+id).addEventListener('change',function(){ pay.on=$('#pz-on').checked; pay.name=$('#pz-name').value.trim(); pay.contact=$('#pz-contact').value.trim(); persist(); renderPublic(); flash(); }); });
+var SW=[['#a65d7a','Dusty rose'],['#4f7a5c','Sage green'],['#4a6b8f','Slate blue'],['#7a5a8c','Plum']];
+function renderSwatches(){ $('#swatches').innerHTML=SW.map(function(s){ return '<button type="button" class="sw'+(site.theme.accent===s[0]?' on':'')+'" style="background:'+s[0]+'" data-accent="'+s[0]+'" aria-label="'+s[1]+'" title="'+s[1]+'"></button>'; }).join(''); }
+$('#swatches').addEventListener('click',function(e){ var a=e.target.dataset.accent; if(a){ site.theme.accent=a; persist(); applySite(); renderSwatches(); flash(); } });
+
+// About photo
+$('#about-file').addEventListener('change',function(){ var f=this.files[0]; if(!f) return; resize(f,900,.82).then(function(d){ site.aboutImg=d; persist(); applySite(); flash(); },function(){ flash('Could not read that image'); }); this.value=''; });
+$('#about-rm').addEventListener('click',function(){ site.aboutImg=''; persist(); applySite(); flash(); });
+
+// Commission price table
+function renderSizes(){
+  $('#sizes').innerHTML=site.comm.sizes.map(function(r,i){ return '<div class="row" style="margin-bottom:8px"><input data-sz="'+i+':size" value="'+esc(r.size)+'" aria-label="Size" style="max-width:180px"><input data-sz="'+i+':from" type="number" min="0" value="'+esc(r.from)+'" aria-label="Starting price in dollars" style="max-width:110px"><button class="btn alt sm" data-szrm="'+i+'">Remove</button></div>'; }).join('')||'<p class="note">No sizes yet.</p>';
+}
+$('#sizes').addEventListener('change',function(e){ var d=e.target.dataset.sz; if(!d) return; var p=d.split(':'); site.comm.sizes[+p[0]][p[1]]=e.target.value; persist(); applySite(); flash(); });
+$('#sizes').addEventListener('click',function(e){ var i=e.target.dataset.szrm; if(i===undefined) return; site.comm.sizes.splice(+i,1); persist(); applySite(); renderSizes(); flash(); });
+$('#sz-add').addEventListener('click',function(){ site.comm.sizes.push({size:'New size',from:'0'}); persist(); applySite(); renderSizes(); flash(); });
+
+// Work: upload
+var staged=[];
+function addFiles(list){
+  $('#uerr').textContent='';
+  Array.prototype.slice.call(list).forEach(function(f){
+    if(!/^image\//.test(f.type)){ $('#uerr').textContent='Skipped "'+f.name+'": not an image.'; return; }
+    resize(f,1100,.82).then(function(d){ staged.push({id:uid(),img:d,title:f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' '),kind:'watercolor',subject:'',size:'',year:String(new Date().getFullYear()),price:'',status:'Available',alt:'',desc:''}); renderStaged(); },
+    function(){ $('#uerr').textContent='Could not read "'+f.name+'". iPhone HEIC files may need to be shared as JPG for this test.'; });
+  });
+}
+function renderStaged(){
+  $('#stage-actions').hidden=!staged.length;
+  $('#staged').innerHTML=staged.map(function(s){
+    return '<div class="staged" data-sid="'+s.id+'"><img src="'+s.img+'" alt="Preview of '+esc(s.title)+'"><div><div class="f2">'
+    +'<div><label>Title</label><input data-s="title" value="'+esc(s.title)+'"></div>'
+    +'<div><label>Type</label><select data-s="kind"><option value="watercolor"'+(s.kind==='watercolor'?' selected':'')+'>Watercolor</option><option value="card"'+(s.kind==='card'?' selected':'')+'>Inspiration / greeting card</option></select></div>'
+    +'<div><label>Price ($)</label><input data-s="price" type="number" min="0" step="1" placeholder="85" value="'+esc(s.price)+'"></div>'
+    +'<div><label>Subject</label><input data-s="subject" placeholder="Florals, Skies..." value="'+esc(s.subject)+'"></div>'
+    +'<div><label>Size</label><input data-s="size" placeholder="8 x 10 in" value="'+esc(s.size)+'"></div>'
+    +'<div><label>Year</label><input data-s="year" value="'+esc(s.year)+'"></div>'
+    +'<div><label>Status</label><select data-s="status">'+['Available','Sold','Not for sale'].map(function(o){return '<option'+(o===s.status?' selected':'')+'>'+o+'</option>';}).join('')+'</select></div></div>'
+    +'<label>Short description</label><input data-s="desc" value="'+esc(s.desc)+'">'
+    +'<label>Alt text (describes the image for screen readers)</label><input data-s="alt" value="'+esc(s.alt)+'">'
+    +'<p style="margin:8px 0 0"><button class="btn alt sm" data-rm="'+s.id+'">Remove</button></p></div></div>';
+  }).join('');
+}
+$('#staged').addEventListener('input',function(e){ var d=e.target.dataset.s, w=e.target.closest('[data-sid]'); if(!d||!w) return; staged.filter(function(s){return s.id===w.dataset.sid;})[0][d]=e.target.value; });
+$('#staged').addEventListener('click',function(e){ var r=e.target.dataset.rm; if(r){ staged=staged.filter(function(s){return s.id!==r;}); renderStaged(); } });
+function commit(draft){
+  staged.forEach(function(s){ items.unshift({id:s.id,kind:s.kind,title:s.title||'Untitled',subject:s.subject,desc:s.desc,size:s.size,year:s.year,price:s.price,status:s.status,alt:s.alt||s.title,img:s.img,featured:false,draft:draft}); });
+  var n=staged.length; staged=[]; renderStaged();
+  if(!persist()) $('#uerr').textContent='Added, but browser storage is full, so it will not survive a reload. Try fewer or smaller images.'; else $('#uerr').textContent='';
+  renderAll(); var b=$('#store-note'); b.textContent=(draft?'Saved ':'Published ')+n+' piece'+(n===1?'':'s')+'. '+b.textContent;
+}
+$('#pub').addEventListener('click',function(){ commit(false); });
+$('#draftall').addEventListener('click',function(){ commit(true); });
+$('#clr').addEventListener('click',function(){ staged=[]; renderStaged(); });
+var drop=$('#drop'), fi=$('#file');
+drop.addEventListener('click',function(){ fi.click(); });
+drop.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); fi.click(); } });
+fi.addEventListener('change',function(){ addFiles(fi.files); fi.value=''; });
+['dragover','dragenter'].forEach(function(n){ drop.addEventListener(n,function(e){ e.preventDefault(); drop.classList.add('over'); }); });
+['dragleave','drop'].forEach(function(n){ drop.addEventListener(n,function(e){ e.preventDefault(); drop.classList.remove('over'); }); });
+drop.addEventListener('drop',function(e){ addFiles(e.dataTransfer.files); });
+
+// Work: manage list (edit, reorder, delete)
+var STAT=['Available','Reserved','Sold','Not for sale'];
+function renderMgr(){
+  var h='<tr><th>Order</th><th></th><th>Title</th><th>Type</th><th>Price ($)</th><th>Status</th><th>Shown</th><th>Featured</th><th></th></tr>';
+  items.forEach(function(i){
+    h+='<tr data-id="'+esc(i.id)+'"><td><button class="btn alt sm" data-mv="'+esc(i.id)+':-1" aria-label="Move up">&uarr;</button> <button class="btn alt sm" data-mv="'+esc(i.id)+':1" aria-label="Move down">&darr;</button></td><td><img src="'+i.img+'" alt=""></td><td><input data-f="title" value="'+esc(i.title)+'" aria-label="Title"></td><td>'+(i.kind==='card'?'Card':'Watercolor')+'</td>'
+     +'<td><input data-f="price" type="number" min="0" step="1" value="'+esc(i.price||'')+'" aria-label="Price in dollars" style="width:84px"></td>'
+     +'<td><select data-f="status" aria-label="Status">'+STAT.map(function(s){return '<option'+(s===i.status?' selected':'')+'>'+s+'</option>';}).join('')+'</select></td>'
+     +'<td><select data-f="draft" aria-label="Visibility"><option value="0"'+(i.draft?'':' selected')+'>Published</option><option value="1"'+(i.draft?' selected':'')+'>Draft</option></select></td>'
+     +'<td><input type="checkbox" data-f="featured" aria-label="Featured"'+(i.featured?' checked':'')+' style="width:auto"></td>'
+     +'<td><button class="btn alt sm" data-edit="'+esc(i.id)+'">Edit</button> <button class="btn alt sm" data-del="'+esc(i.id)+'">Delete</button></td></tr>';
+  });
+  $('#mgr').innerHTML=h;
+}
+$('#mgr').addEventListener('change',function(e){
+  var tr=e.target.closest('tr[data-id]'), f=e.target.dataset.f; if(!tr||!f) return; var it=find(tr.dataset.id); if(!it) return;
+  it[f]=f==='draft'?e.target.value==='1':f==='featured'?e.target.checked:e.target.value; persist(); renderPublic(); flash();
+});
+$('#mgr').addEventListener('click',function(e){
+  var d=e.target.dataset;
+  if(d.mv){ var p=d.mv.split(':'), idx=items.findIndex(function(x){return x.id===p[0];}), to=idx+Number(p[1]); if(idx>-1&&to>=0&&to<items.length){ var t=items[idx]; items[idx]=items[to]; items[to]=t; persist(); renderAll(); flash(); } return; }
+  if(d.edit){ openEdit(d.edit); return; }
+  if(d.del){ if(d.sure!=='1'){ e.target.dataset.sure='1'; e.target.textContent='Really delete?'; return; } items=items.filter(function(x){return x.id!==d.del;}); persist(); renderAll(); flash(); }
+});
+function openEdit(id){
+  var i=find(id); if(!i) return;
+  function opt(arr,v){ return arr.map(function(s){return '<option'+(s===v?' selected':'')+'>'+s+'</option>';}).join(''); }
+  $('#lbc').className='lbc one';
+  $('#lbc').innerHTML='<form id="edit-form" data-id="'+esc(i.id)+'"><button type="button" class="btn alt sm lbx">Cancel</button><h2>Edit piece</h2><div class="row" style="align-items:flex-start;margin:10px 0"><img src="'+i.img+'" alt="" style="width:110px;border-radius:4px"><div style="flex:1;min-width:200px"><label>Replace image (optional)</label><input type="file" id="ed-img" accept="image/*"></div></div>'
+   +'<div class="two"><div><label>Title</label><input id="ed-title" value="'+esc(i.title)+'" required></div><div><label>Type</label><select id="ed-kind"><option value="watercolor"'+(i.kind==='watercolor'?' selected':'')+'>Watercolor</option><option value="card"'+(i.kind==='card'?' selected':'')+'>Card</option></select></div>'
+   +'<div><label>Price ($)</label><input id="ed-price" type="number" min="0" value="'+esc(i.price||'')+'"></div><div><label>Status</label><select id="ed-status">'+opt(STAT,i.status)+'</select></div>'
+   +'<div><label>Subject</label><input id="ed-subject" value="'+esc(i.subject||'')+'"></div><div><label>Size</label><input id="ed-size" value="'+esc(i.size||'')+'"></div>'
+   +'<div><label>Year</label><input id="ed-year" value="'+esc(i.year||'')+'"></div><div><label>Visibility</label><select id="ed-draft"><option value="0"'+(i.draft?'':' selected')+'>Published</option><option value="1"'+(i.draft?' selected':'')+'>Draft</option></select></div></div>'
+   +'<label>Description</label><textarea id="ed-desc">'+esc(i.desc||'')+'</textarea><label>Alt text</label><input id="ed-alt" value="'+esc(i.alt||'')+'">'
+   +'<label class="check" style="margin-top:12px"><input type="checkbox" id="ed-feat"'+(i.featured?' checked':'')+'> Feature on the home page</label>'
+   +'<p style="margin-top:16px"><button class="btn go" type="submit">Save changes</button></p></form>';
+  $('#lb').classList.add('on');
+}
+document.addEventListener('submit',function(e){
+  if(e.target.id!=='edit-form') return; e.preventDefault();
+  var i=find(e.target.dataset.id); if(!i) return;
+  function apply(img){ i.title=$('#ed-title').value.trim()||'Untitled'; i.kind=$('#ed-kind').value; i.price=$('#ed-price').value; i.status=$('#ed-status').value; i.subject=$('#ed-subject').value.trim(); i.size=$('#ed-size').value.trim(); i.year=$('#ed-year').value.trim(); i.draft=$('#ed-draft').value==='1'; i.desc=$('#ed-desc').value.trim(); i.alt=$('#ed-alt').value.trim()||i.title; i.featured=$('#ed-feat').checked; if(img) i.img=img; persist(); renderAll(); closeLb(); flash(); }
+  var f=$('#ed-img').files[0]; if(f) resize(f,1100,.82).then(apply,function(){ apply(''); }); else apply('');
+});
+
+// Orders
+var OSTAT=['Awaiting payment','Paid','Shipped','Cancelled'];
+function renderOrders(){
+  if(!orders.length){ $('#ord').innerHTML='<tr><td class="empty">No orders yet. When someone taps Buy with Zelle and confirms payment, it shows up here.</td></tr>'; return; }
+  var h='<tr><th>When</th><th>Code</th><th>Piece</th><th>Buyer</th><th>Amount</th><th>Status</th></tr>';
+  orders.forEach(function(o){ h+='<tr data-oid="'+esc(o.id)+'"><td>'+esc(o.when)+'</td><td><b>'+esc(o.code)+'</b></td><td>'+esc(o.title)+'</td><td>'+esc(o.name)+'<br><small>'+esc(o.email)+'</small>'+(o.note?'<br><small>'+esc(o.note)+'</small>':'')+'</td><td>$'+esc(o.price)+'</td><td><select aria-label="Order status">'+OSTAT.map(function(s){return '<option'+(s===o.status?' selected':'')+'>'+s+'</option>';}).join('')+'</select></td></tr>'; });
+  $('#ord').innerHTML=h;
+}
+$('#ord').addEventListener('change',function(e){
+  var tr=e.target.closest('tr[data-oid]'); if(!tr) return; var o=orders.filter(function(x){return x.id===tr.dataset.oid;})[0]; if(!o) return;
+  o.status=e.target.value; var it=find(o.itemId);
+  if(it){ if(o.status==='Cancelled') it.status='Available'; else if(o.status==='Awaiting payment') it.status='Reserved'; else it.status='Sold'; }
+  persist(); renderAll(); badges(); flash();
+});
+
+// Inquiries
+var inqFilter='All', QSTAT={message:['New','Replied','Archived'],commission:['New','In discussion','Quoted','Deposit received','In progress','Completed','Declined']};
+function renderInq(){
+  $('#inq-chips').innerHTML=['All','Messages','Commissions','New'].map(function(f){ return '<button class="chip'+(f===inqFilter?' on':'')+'" data-if="'+f+'">'+f+'</button>'; }).join('');
+  var list=inquiries.filter(function(q){ return inqFilter==='All'||(inqFilter==='Messages'&&q.type==='message')||(inqFilter==='Commissions'&&q.type==='commission')||(inqFilter==='New'&&q.status==='New'); });
+  if(!list.length){ $('#inq-list').innerHTML='<div class="empty">No inquiries here yet. Messages and commission requests from the Contact page appear in this list.</div>'; return; }
+  $('#inq-list').innerHTML=list.map(function(q){
+    var rows=q.type==='commission'?[['Project',q.project],['Size',q.size],['Budget',q.budget],['Needed by',q.needed],['Phone',q.phone],['Details',q.message]]:[['Topic',q.topic],['Message',q.message]];
+    return '<div class="inq" data-qid="'+esc(q.id)+'"><div class="row" style="justify-content:space-between"><h4>'+(q.type==='commission'?'Commission request':'Message')+' from '+esc(q.name)+'</h4><select data-qs aria-label="Status" style="width:auto">'+QSTAT[q.type].map(function(s){return '<option'+(s===q.status?' selected':'')+'>'+s+'</option>';}).join('')+'</select></div>'
+     +'<div class="note">'+esc(q.when)+' · '+esc(q.email)+'</div><dl>'+rows.filter(function(r){return r[1];}).map(function(r){return '<dt>'+r[0]+'</dt><dd>'+esc(r[1])+'</dd>';}).join('')+'</dl>'
+     +(q.ref?'<img src="'+q.ref+'" alt="Reference image from the client">':'')
+     +'<label>Private notes</label><textarea data-qn style="min-height:60px">'+esc(q.notes||'')+'</textarea>'
+     +'<p><a class="btn alt sm" href="mailto:'+esc(q.email)+'">Reply by email</a> <button class="btn alt sm" data-qdel="'+esc(q.id)+'">Delete</button></p></div>';
+  }).join('');
+}
+$('#mt-inq').addEventListener('click',function(e){
+  var f=e.target.dataset.if; if(f){ inqFilter=f; renderInq(); return; }
+  var d=e.target.dataset.qdel; if(d){ if(e.target.dataset.sure!=='1'){ e.target.dataset.sure='1'; e.target.textContent='Really delete?'; return; } inquiries=inquiries.filter(function(x){return x.id!==d;}); persist(); renderInq(); badges(); flash(); }
+});
+$('#mt-inq').addEventListener('change',function(e){
+  var w=e.target.closest('[data-qid]'); if(!w) return; var q=inquiries.filter(function(x){return x.id===w.dataset.qid;})[0]; if(!q) return;
+  if(e.target.hasAttribute('data-qs')){ q.status=e.target.value; persist(); badges(); flash(); } if(e.target.hasAttribute('data-qn')){ q.notes=e.target.value; persist(); flash(); }
+});
+
+// Backup / restore
+$('#bk-make').addEventListener('click',function(){ $('#bk-text').value=JSON.stringify({v:1,items:items,site:site,pay:pay,orders:orders,inquiries:inquiries}); $('#bk-msg').textContent='Backup created. Copy it and keep it somewhere safe.'; });
+$('#bk-copy').addEventListener('click',function(){ var t=$('#bk-text'); if(!t.value){ $('#bk-msg').textContent='Create a backup first.'; return; } try{ navigator.clipboard.writeText(t.value).then(function(){ $('#bk-msg').textContent='Copied.'; },function(){ t.select(); $('#bk-msg').textContent='Copy was blocked. The text is selected; copy it manually.'; }); }catch(x){ t.select(); $('#bk-msg').textContent='Copy was blocked. The text is selected; copy it manually.'; } });
+$('#bk-restore').addEventListener('click',function(e){
+  var b=e.target; if(b.dataset.sure!=='1'){ b.dataset.sure='1'; b.textContent='Click again to replace current data'; return; } b.dataset.sure=''; b.textContent='Restore from pasted backup';
+  try{ var d=JSON.parse($('#bk-text').value); if(!d||!Array.isArray(d.items)) throw 0; items=d.items; orders=d.orders||[]; inquiries=d.inquiries||[]; pay=d.pay||pay; site=merge(JSON.parse(JSON.stringify(SITE_DEF)),d.site); persist(); applySite(); renderAll(); showMember(); $('#bk-msg').textContent='Backup restored.'; }
+  catch(x){ $('#bk-msg').textContent='That does not look like a valid backup.'; }
+});
+$('#reset').addEventListener('click',function(e){
+  if(e.target.dataset.sure!=='1'){ e.target.dataset.sure='1'; e.target.textContent='Click again to erase all test data'; return; }
+  seedAll(); persist(); applySite(); renderAll(); showMember(); e.target.dataset.sure=''; e.target.textContent='Reset all test data';
+});
+
+function renderAll(){ renderPublic(); if(!$('#m-app').hidden){ renderMgr(); renderOrders(); renderInq(); } }
+persist(); dressUp(); applySite(); route();
+</script>
+</body>
+</html>

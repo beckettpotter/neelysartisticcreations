@@ -1,0 +1,38 @@
+{
+  "name": "Neely's Artistic Creations",
+  "tagline": "Original hand-painted watercolors",
+  "heroTitle": "Original watercolors by Neely",
+  "heroText": "Hand-painted landscapes, florals and cards, available as originals and by commission.",
+  "aboutTitle": "About Neely",
+  "aboutBody": "Placeholder biography. Replace this with Neely's story, training and what inspires her work.\n\nPlaceholder artist statement. Describe the materials, process and themes that run through the paintings.",
+  "aboutImg": "",
+  "contact": {
+    "email": "hello@example.com",
+    "phone": "(555) 010-0123",
+    "location": "City, State (studio visits by appointment)",
+    "hours": "Monday to Friday, 10 am to 4 pm",
+    "response": "two business days",
+    "instagram": "",
+    "facebook": "",
+    "pinterest": ""
+  },
+  "banner": { "on": false, "text": "" },
+  "footer": "All artwork is original and copyrighted by the artist.",
+  "theme": { "accent": "#a65d7a", "anim": true, "botanical": true },
+  "show": { "cards": true, "commissions": true },
+  "comm": {
+    "open": true,
+    "deposit": "50",
+    "lead": "4 to 6 weeks",
+    "intro": "Neely paints custom watercolors from your idea: a place that matters, a bouquet, a pet, or a one-of-a-kind gift.",
+    "sizes": [
+      { "size": "5 x 7 in", "from": "75" },
+      { "size": "8 x 10 in", "from": "150" },
+      { "size": "11 x 14 in", "from": "260" },
+      { "size": "16 x 20 in", "from": "420" }
+    ],
+    "terms": "Placeholder terms. A deposit secures your place in the schedule and is applied to the final price.\n\nRevisions to the initial sketch are welcome before painting begins. The balance is due before the finished painting ships or is collected."
+  },
+  "zelle": { "on": true, "name": "Neely", "contact": "neely-zelle@example.com" },
+  "_note": "All values are placeholders for development. Prices, terms, contact details and the Zelle contact must be replaced by the owner."
+}
