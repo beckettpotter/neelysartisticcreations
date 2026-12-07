@@ -33,8 +33,8 @@ export default async function StudioLayout({ children }: { children: React.React
         The public contact email is a placeholder. <Link href="/studio/content">Update it in Content</Link>.
       </>,
     )
-  if (!notifyAddress() || isPlaceholderContact(notifyAddress()) || emailMode() === 'log')
-    warnings.push(<>Email notifications are not being delivered yet (they are recorded in Settings &gt; Email log). Your developer sets this up.</>)
+  if (!(await notifyAddress()) || isPlaceholderContact((await notifyAddress())) || emailMode() === 'log')
+    warnings.push(<>Email notifications are not being delivered yet (they are recorded in Settings &gt; Recent emails). Your developer sets this up.</>)
 
   return (
     <SaveStatusProvider>

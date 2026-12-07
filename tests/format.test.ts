@@ -72,3 +72,28 @@ describe('images', () => {
     expect(srcSet('p/1', 'webp', 700)).toMatch(/480\.webp 480w, .*960\.webp 700w$/)
   })
 })
+
+import { ACCENT_PRESETS, contrastRatio, isAccessibleAccent, isHostname } from '@/lib/format'
+
+describe('accent colors', () => {
+  it('accepts every preset', () => {
+    for (const p of ACCENT_PRESETS) expect(isAccessibleAccent(p.value)).toBe(true)
+  })
+  it('rejects light colors and anything that is not #rrggbb', () => {
+    expect(isAccessibleAccent('#f0c0d0')).toBe(false)
+    expect(isAccessibleAccent('red')).toBe(false)
+    expect(isAccessibleAccent('#a65d7a;background:url(x)')).toBe(false)
+  })
+  it('computes WCAG contrast', () => {
+    expect(contrastRatio('#000000', '#ffffff')).toBeCloseTo(21, 0)
+  })
+})
+
+describe('isHostname', () => {
+  it('accepts domains only', () => {
+    expect(isHostname('neelyart.com')).toBe(true)
+    expect(isHostname('www.neely-art.co.uk')).toBe(true)
+    expect(isHostname('https://neelyart.com')).toBe(false)
+    expect(isHostname('x" onload="y')).toBe(false)
+  })
+})

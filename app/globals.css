@@ -74,11 +74,15 @@ html.nobotan .botan { display: none; }
 html.paused .washes i, html.paused .botan img { animation-play-state: paused; }
 
 /* ---------- Header ---------- */
-.notice { background: #ece7f0; text-align: center; font-size: 0.82rem; padding: 6px 12px; color: var(--ink); }
 .announce { background: var(--accent); color: #fff; text-align: center; font-size: 0.92rem; padding: 7px 12px; }
 .site-header { position: relative; z-index: 20; background: rgba(251, 249, 245, 0.82); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
 .bar { max-width: var(--max-width); margin: 0 auto; padding: 8px 20px; display: flex; align-items: center; justify-content: space-between; gap: 4px 12px; flex-wrap: wrap; }
 .logo { font-size: 1.35rem; text-decoration: none; letter-spacing: 0.3px; padding: 6px 0; }
+.logo-img img { display: block; height: 48px; width: auto; max-width: 220px; object-fit: contain; }
+.newsletter { max-width: 420px; margin: 18px auto 10px; text-align: left; }
+.newsletter h2 { font-size: 1.1rem; margin-bottom: 4px; }
+.newsletter form { display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-end; }
+.newsletter form > div { flex: 1 1 200px; }
 .nav { display: flex; gap: 2px; flex-wrap: wrap; margin: 0 -8px; }
 .nav a { text-decoration: none; padding: 10px 10px; min-height: 44px; display: inline-flex; align-items: center; font-weight: 500; font-size: 0.93rem; color: var(--soft); transition: background 0.25s, color 0.25s; border-radius: var(--radius); }
 .nav a:hover { background: rgba(0, 0, 0, 0.04); color: var(--ink); }

@@ -3,10 +3,9 @@ import Link from 'next/link'
 import { notFound, permanentRedirect, redirect } from 'next/navigation'
 import PieceView from '@/components/PieceView'
 import { getPublishedBySlug, getPublishedPieces } from './pieces'
-import { getPublicFlags, getSiteSettings } from './settings'
+import { getPublicFlags, getSiteSettings, getSiteUrl } from './settings'
 import { formatPrice, pieceHref, statusLabel } from './format'
 import { imageUrl } from './image-urls'
-import { publicEnv } from './env'
 import type { PieceKind } from './types'
 
 /** Shared by /gallery/[slug] and /cards/[slug]. */
@@ -46,7 +45,7 @@ export async function PiecePage({ kind, slug }: { kind: PieceKind; slug: string 
   if (p.kind !== kind) permanentRedirect(pieceHref(p))
   if (p.kind === 'card' && !s.show.cards) redirect('/')
 
-  const back = kind === 'card' ? { href: '/cards', label: 'All cards' } : { href: '/gallery', label: 'Watercolor gallery' }
+  const back = kind === 'card' ? { href: '/cards', label: s.pages.cardsTitle } : { href: '/gallery', label: s.pages.galleryTitle }
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'VisualArtwork',
@@ -57,7 +56,7 @@ export async function PiecePage({ kind, slug }: { kind: PieceKind; slug: string 
     artMedium: 'Watercolor',
     dateCreated: p.year || undefined,
     creator: { '@type': 'Person', name: 'Neely' },
-    url: publicEnv.siteUrl() + pieceHref(p),
+    url: (await getSiteUrl()) + pieceHref(p),
     ...(p.price_cents && p.status === 'available'
       ? { offers: { '@type': 'Offer', price: (p.price_cents / 100).toFixed(2), priceCurrency: 'USD', availability: 'https://schema.org/InStock' } }
       : {}),

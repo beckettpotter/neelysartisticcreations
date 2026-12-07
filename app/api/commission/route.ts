@@ -3,12 +3,11 @@ import { fail, honeypotTripped, json, readJson, sameOrigin, TOO_MANY } from '@/l
 import { notifyAddress, sendEmail } from '@/lib/email'
 import { MAX_REFERENCE_BYTES, processReference, UnreadableImageError } from '@/lib/images'
 import { rateLimit } from '@/lib/ratelimit'
-import { getSiteSettings } from '@/lib/settings'
+import { getSiteSettings, getSiteUrl } from '@/lib/settings'
 import { adminClient } from '@/lib/supabase/admin'
 import { BUCKET_REFERENCES, downloadObject, removeObject } from '@/lib/storage'
 import { verifyToken } from '@/lib/tokens'
 import { commissionSchema, firstError } from '@/lib/validation'
-import { publicEnv } from '@/lib/env'
 
 export const maxDuration = 60
 
@@ -70,7 +69,7 @@ export async function POST(req: Request) {
 
   await sendEmail({
     kind: 'commission',
-    to: notifyAddress(),
+    to: (await notifyAddress()),
     replyTo: c.email,
     subject: `New commission request: ${c.projectType} (from ${c.name})`,
     text: [
@@ -85,7 +84,7 @@ export async function POST(req: Request) {
       '',
       c.message,
       '',
-      `See it in the studio: ${publicEnv.siteUrl()}/studio/inquiries`,
+      `See it in the studio: ${(await getSiteUrl())}/studio/inquiries`,
     ]
       .filter((l, i, a) => l !== '' || a[i - 1] !== '')
       .join('\n'),

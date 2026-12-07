@@ -1,12 +1,11 @@
 import { revalidateTag } from 'next/cache'
 import { fail, honeypotTripped, json, readJson, sameOrigin, TOO_MANY } from '@/lib/api'
-import { notifyAddress, sendEmail } from '@/lib/email'
+import { notifyAddress, replyToAddress, sendEmail } from '@/lib/email'
 import { formatPrice, isPlaceholderContact, zelleMemo } from '@/lib/format'
 import { rateLimit } from '@/lib/ratelimit'
-import { getPrivateSettings, getSiteSettings } from '@/lib/settings'
+import { getPrivateSettings, getSiteSettings, getSiteUrl } from '@/lib/settings'
 import { adminClient } from '@/lib/supabase/admin'
 import { checkoutConfirmSchema, firstError } from '@/lib/validation'
-import { publicEnv } from '@/lib/env'
 
 /**
  * Step 2: the buyer says "I have sent the payment". This creates the order and reserves the piece
@@ -55,7 +54,7 @@ export async function POST(req: Request) {
     sendEmail({
       kind: 'order-buyer',
       to: b.email,
-      replyTo: site.contact.email && !isPlaceholderContact(site.contact.email) ? site.contact.email : undefined,
+      replyTo: (await replyToAddress()) || (site.contact.email && !isPlaceholderContact(site.contact.email) ? site.contact.email : undefined),
       subject: `Your order ${order.code}: ${order.piece_title}`,
       text: [
         `Hello ${b.name},`,
@@ -67,16 +66,16 @@ export async function POST(req: Request) {
         `Amount: ${amount}`,
         `Memo: ${memo}`,
         '',
-        placeholder ? 'TEST BUILD: these Zelle details are placeholders. Do not send real money.\n' : '',
+        placeholder ? 'Note: these Zelle details are placeholders. Do not send real money.\n' : '',
         'This email confirms your request, not your payment. Neely will check for your Zelle payment and email you once it has arrived.',
         '',
         `${site.name}`,
-        publicEnv.siteUrl(),
+        (await getSiteUrl()),
       ].join('\n'),
     }),
     sendEmail({
       kind: 'order-owner',
-      to: notifyAddress(),
+      to: (await notifyAddress()),
       replyTo: b.email,
       subject: `New order ${order.code}: ${order.piece_title} (${amount})`,
       text: [
@@ -88,7 +87,7 @@ export async function POST(req: Request) {
         b.note ? `Shipping or pickup note:\n${b.note}` : 'No shipping or pickup note.',
         '',
         'The piece is now marked Reserved. Check your bank for the payment, then mark the order Paid in the studio:',
-        `${publicEnv.siteUrl()}/studio/orders`,
+        `${(await getSiteUrl())}/studio/orders`,
       ].join('\n'),
     }),
   ])

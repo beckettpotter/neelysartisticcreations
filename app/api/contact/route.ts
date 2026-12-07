@@ -3,7 +3,7 @@ import { notifyAddress, sendEmail } from '@/lib/email'
 import { rateLimit } from '@/lib/ratelimit'
 import { adminClient } from '@/lib/supabase/admin'
 import { firstError, messageSchema } from '@/lib/validation'
-import { publicEnv } from '@/lib/env'
+import { getSiteUrl } from '@/lib/settings'
 
 export async function POST(req: Request) {
   if (!sameOrigin(req)) return fail('Forbidden', 403)
@@ -31,10 +31,10 @@ export async function POST(req: Request) {
 
   await sendEmail({
     kind: 'message',
-    to: notifyAddress(),
+    to: (await notifyAddress()),
     replyTo: m.email,
     subject: `New message: ${m.topic} (from ${m.name})`,
-    text: `${m.name} <${m.email}> sent a message.\n\nTopic: ${m.topic}\n\n${m.message}\n\nReply to this email to answer, or see it in the studio: ${publicEnv.siteUrl()}/studio/inquiries`,
+    text: `${m.name} <${m.email}> sent a message.\n\nTopic: ${m.topic}\n\n${m.message}\n\nReply to this email to answer, or see it in the studio: ${(await getSiteUrl())}/studio/inquiries`,
   })
   return json({ ok: true })
 }

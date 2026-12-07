@@ -44,5 +44,6 @@ export async function POST(req: Request) {
     zelleContact: zelle.contact,
     amountCents: piece.price_cents,
     placeholder: isPlaceholderContact(zelle.contact),
+    shippingText: site.shipping.text,
   })
 }

@@ -1,5 +1,5 @@
 'use server'
-import { randomUUID } from 'node:crypto'
+import { randomBytes, randomUUID } from 'node:crypto'
 import { updateTag } from 'next/cache'
 import { z } from 'zod'
 import { NotAuthorizedError, requireAdmin } from '@/lib/auth'
@@ -7,7 +7,7 @@ import { notifyAddress, sendEmail } from '@/lib/email'
 import { MAX_ORIGINAL_BYTES, processUpload, sniffImageType, UnreadableImageError } from '@/lib/images'
 import { storePieceImage, uniqueSlug } from '@/lib/pieces-admin'
 import { mergeSettings, PRIVATE_DEFAULTS, SITE_DEFAULTS } from '@/lib/settings-defaults'
-import { isEditablePath, siteSettingsSchema, zelleSchema } from '@/lib/settings-schema'
+import { emailSettingsSchema, isEditablePath, siteSettingsSchema, zelleSchema } from '@/lib/settings-schema'
 import { adminClient } from '@/lib/supabase/admin'
 import { BUCKET_ORIGINALS, BUCKET_PUBLIC, BUCKET_REFERENCES, downloadObject, newVersion, removeFolder, removeObject, uploadProcessed } from '@/lib/storage'
 import { COMMISSION_STATUSES, MESSAGE_STATUSES, parsePriceToCents } from '@/lib/format'
@@ -57,6 +57,19 @@ export async function saveSiteSetting(path: string, value: unknown): Promise<Res
     for (const p of parts) obj = obj[p] as Record<string, unknown>
     obj[last] = typeof value === 'string' ? value.replace(/\r\n/g, '\n') : value
     await saveSite(supabase, s)
+  })
+}
+
+export async function saveEmailSettings(input: PrivateSettings['email']): Promise<Result> {
+  return guard(async () => {
+    const { supabase } = await requireAdmin()
+    const email = emailSettingsSchema.parse(input)
+    const { data, error } = await supabase.from('private_settings').select('data').eq('id', 1).single()
+    if (error) throw new Error(error.message)
+    const merged = mergeSettings(PRIVATE_DEFAULTS, data.data)
+    merged.email = email
+    const { error: e2 } = await supabase.from('private_settings').update({ data: merged }).eq('id', 1)
+    if (e2) throw new Error(e2.message)
   })
 }
 
@@ -232,29 +245,35 @@ export async function reorderPieces(ids: string[]): Promise<Result> {
 // ---------------------------------------------------------------------------
 // About photo
 // ---------------------------------------------------------------------------
-export async function setAboutPhoto(uploadPath: string): Promise<Result> {
+const SITE_IMAGES = { about: 'aboutImg', logo: 'logoImg' } as const
+export type SiteImageKind = keyof typeof SITE_IMAGES
+
+/** The About photo or the logo: process an upload from private storage and publish it. */
+export async function setSiteImage(kind: SiteImageKind, uploadPath: string): Promise<Result> {
   return guard(async () => {
     const { supabase } = await requireAdmin()
+    const key = SITE_IMAGES[z.enum(['about', 'logo']).parse(kind)]
     if (!/^incoming\/[0-9a-f-]{36}\.(jpg|png|webp|heic|heif)$/.test(uploadPath)) throw new UserError('Upload not found.')
     const buf = await downloadObject(BUCKET_ORIGINALS, uploadPath)
     const img = await processUpload(buf)
-    const folder = `site/about/${newVersion()}`
+    const folder = `site/${kind}/${newVersion()}`
     await uploadProcessed(folder, img)
-    await adminClient().storage.from(BUCKET_ORIGINALS).move(uploadPath, `site/about-${newVersion()}.${uploadPath.split('.').pop()}`)
+    await adminClient().storage.from(BUCKET_ORIGINALS).move(uploadPath, `site/${kind}-${newVersion()}.${uploadPath.split('.').pop()}`)
     const s = await loadSite(supabase)
-    const old = s.aboutImg?.path
-    s.aboutImg = { path: folder, width: img.width, height: img.height }
+    const old = s[key]?.path
+    s[key] = { path: folder, width: img.width, height: img.height }
     await saveSite(supabase, s)
     if (old) await removeFolder(BUCKET_PUBLIC, old)
   })
 }
 
-export async function removeAboutPhoto(): Promise<Result> {
+export async function removeSiteImage(kind: SiteImageKind): Promise<Result> {
   return guard(async () => {
     const { supabase } = await requireAdmin()
+    const key = SITE_IMAGES[z.enum(['about', 'logo']).parse(kind)]
     const s = await loadSite(supabase)
-    const old = s.aboutImg?.path
-    s.aboutImg = null
+    const old = s[key]?.path
+    s[key] = null
     await saveSite(supabase, s)
     if (old) await removeFolder(BUCKET_PUBLIC, old)
   })
@@ -300,8 +319,69 @@ export async function deleteInquiry(id: string): Promise<Result> {
 export async function sendTestEmail(): Promise<Result<{ to: string; delivered: boolean }>> {
   return guard(async () => {
     await requireAdmin()
-    const to = notifyAddress()
+    const to = (await notifyAddress())
     const r = await sendEmail({ kind: 'test', to, subject: 'Test email from your studio', text: 'This is a test. If you can read it, notification emails are working.' })
     return { to, delivered: r.ok }
+  })
+}
+
+// ---------------------------------------------------------------------------
+// Studio members (more than one person can have access)
+// ---------------------------------------------------------------------------
+async function findUserByEmail(email: string) {
+  const db = adminClient()
+  for (let page = 1; page < 50; page++) {
+    const { data, error } = await db.auth.admin.listUsers({ page, perPage: 200 })
+    if (error) throw new Error(error.message)
+    const u = data.users.find((x) => x.email?.toLowerCase() === email.toLowerCase())
+    if (u) return u
+    if (data.users.length < 200) return null
+  }
+  return null
+}
+
+/** Give someone studio access. New accounts get a temporary password, shown once to share with them. */
+export async function addMember(input: string): Promise<Result<{ email: string; tempPassword?: string }>> {
+  return guard(async () => {
+    await requireAdmin()
+    const email = z.string().trim().toLowerCase().max(254).pipe(z.email('Please enter a valid email address.')).parse(input)
+    const db = adminClient()
+    let user = await findUserByEmail(email)
+    let tempPassword: string | undefined
+    if (!user) {
+      tempPassword = randomBytes(12).toString('base64url')
+      const { data, error } = await db.auth.admin.createUser({ email, password: tempPassword, email_confirm: true })
+      if (error) throw new Error(error.message)
+      user = data.user
+    }
+    const { error } = await db.from('admins').upsert({ user_id: user.id }, { onConflict: 'user_id', ignoreDuplicates: true })
+    if (error) throw new Error(error.message)
+    return { email, tempPassword }
+  })
+}
+
+/** Remove someone's access and their sign-in. You cannot remove yourself, so there is always one member. */
+export async function removeMember(userId: string): Promise<Result> {
+  return guard(async () => {
+    const me = await requireAdmin()
+    z.uuid().parse(userId)
+    if (userId === me.userId) throw new UserError('You cannot remove yourself.')
+    const db = adminClient()
+    const { data: row } = await db.from('admins').select('user_id').eq('user_id', userId).maybeSingle()
+    if (!row) throw new UserError('That person is not a member.')
+    const { error } = await db.auth.admin.deleteUser(userId)
+    if (error) throw new Error(error.message)
+  })
+}
+
+// ---------------------------------------------------------------------------
+// Email list
+// ---------------------------------------------------------------------------
+export async function deleteSubscriber(id: string): Promise<Result> {
+  return guard(async () => {
+    const { supabase } = await requireAdmin()
+    z.uuid().parse(id)
+    const { error } = await supabase.from('subscribers').delete().eq('id', id)
+    if (error) throw new Error(error.message)
   })
 }

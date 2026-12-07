@@ -1,5 +1,6 @@
 import 'server-only'
 import { adminClient } from './supabase/admin'
+import { getPrivateSettings } from './settings'
 
 export interface Email {
   kind: 'order-buyer' | 'order-owner' | 'message' | 'commission' | 'test'
@@ -9,8 +10,16 @@ export interface Email {
   replyTo?: string
 }
 
-export function notifyAddress(): string {
-  return process.env.NOTIFY_EMAIL || ''
+/** Where notifications go: the studio setting, else NOTIFY_EMAIL. */
+export async function notifyAddress(): Promise<string> {
+  const priv = await getPrivateSettings()
+  return priv.email.notify || process.env.NOTIFY_EMAIL || ''
+}
+
+/** Reply-to for emails to buyers and clients, if the owner set one. */
+export async function replyToAddress(): Promise<string | undefined> {
+  const priv = await getPrivateSettings()
+  return priv.email.replyTo || undefined
 }
 
 /** Real sending only when EMAIL_DELIVERY=resend and a key and sender are configured. */

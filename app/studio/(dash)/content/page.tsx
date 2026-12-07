@@ -1,7 +1,7 @@
 import { requireAdminPage } from '@/lib/auth'
 import { getSiteSettings } from '@/lib/settings'
 import { TextSetting } from '@/components/studio/Fields'
-import AboutPhoto from '@/components/studio/AboutPhoto'
+import SiteImage from '@/components/studio/SiteImage'
 
 export const dynamic = 'force-dynamic'
 
@@ -16,6 +16,7 @@ export default async function ContentPage() {
         <TextSetting path="name" label="Site name" value={s.name} />
         <TextSetting path="tagline" label="Tagline" value={s.tagline} />
         <TextSetting path="footer" label="Footer note" value={s.footer} />
+        <SiteImage kind="logo" label="Logo" current={s.logoImg} hint="Optional. Replaces the site name at the top of every page. A wide image with a transparent or white background works best." />
       </section>
       <section className="card pcard">
         <h2>Home page</h2>
@@ -26,7 +27,15 @@ export default async function ContentPage() {
         <h2>About page</h2>
         <TextSetting path="aboutTitle" label="Page title" value={s.aboutTitle} />
         <TextSetting path="aboutBody" label="Text (leave a blank line between paragraphs)" value={s.aboutBody} multiline tall />
-        <AboutPhoto current={s.aboutImg} />
+        <SiteImage kind="about" label="Photo" current={s.aboutImg} />
+      </section>
+      <section className="card pcard">
+        <h2>Gallery and Cards pages</h2>
+        <TextSetting path="pages.galleryTitle" label="Gallery page title" value={s.pages.galleryTitle} />
+        <TextSetting path="pages.galleryLead" label="Gallery page intro" value={s.pages.galleryLead} multiline />
+        <TextSetting path="pages.cardsNav" label="Cards menu label" value={s.pages.cardsNav} hint='For example "Cards & Prints" if you also sell prints or card sets there.' />
+        <TextSetting path="pages.cardsTitle" label="Cards page title" value={s.pages.cardsTitle} />
+        <TextSetting path="pages.cardsLead" label="Cards page intro" value={s.pages.cardsLead} multiline />
       </section>
       <section className="card pcard">
         <h2>Contact details</h2>

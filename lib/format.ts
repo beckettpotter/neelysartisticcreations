@@ -52,6 +52,34 @@ export const ACCENT_PRESETS = [
   { value: '#7a5a8c', label: 'Plum' },
 ] as const
 
+const HEX = /^#[0-9a-f]{6}$/i
+
+function luminance(hex: string): number {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const c = parseInt(hex.slice(i, i + 2), 16) / 255
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+  })
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+
+export function contrastRatio(a: string, b: string): number {
+  const [x, y] = [luminance(a), luminance(b)].sort((m, n) => n - m)
+  return (x + 0.05) / (y + 0.05)
+}
+
+/**
+ * The accent is the background of white button text (and the color of prices on white cards), so a
+ * custom color must reach WCAG AA (4.5:1) against white. The four presets all do.
+ */
+export function isAccessibleAccent(v: string): boolean {
+  return HEX.test(v) && contrastRatio(v, '#ffffff') >= 4.5
+}
+
+/** A bare host name such as neelyart.com (for analytics). */
+export function isHostname(v: string): boolean {
+  return /^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i.test(v)
+}
+
 export function statusLabel(s: PieceStatus): string {
   return PIECE_STATUSES.find((x) => x.value === s)?.label ?? s
 }

@@ -1,12 +1,13 @@
 import defaults from '../content/site-defaults.json'
 import type { PrivateSettings, SiteSettings } from './types'
 
-const { zelle, _note, aboutImg, ...rest } = defaults as typeof defaults & { _note?: string }
+const { zelle, email, _note, aboutImg, logoImg, ...rest } = defaults as typeof defaults & { _note?: string }
 void _note
 void aboutImg
+void logoImg
 
-export const SITE_DEFAULTS: SiteSettings = { ...rest, aboutImg: null }
-export const PRIVATE_DEFAULTS: PrivateSettings = { zelle }
+export const SITE_DEFAULTS: SiteSettings = { ...rest, aboutImg: null, logoImg: null }
+export const PRIVATE_DEFAULTS: PrivateSettings = { zelle, email }
 
 type Json = Record<string, unknown>
 const isObj = (v: unknown): v is Json => !!v && typeof v === 'object' && !Array.isArray(v)

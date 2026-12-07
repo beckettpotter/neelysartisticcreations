@@ -6,6 +6,7 @@
   "aboutTitle": "About Neely",
   "aboutBody": "Placeholder biography. Replace this with Neely's story, training and what inspires her work.\n\nPlaceholder artist statement. Describe the materials, process and themes that run through the paintings.",
   "aboutImg": "",
+  "logoImg": "",
   "contact": {
     "email": "hello@example.com",
     "phone": "(555) 010-0123",
@@ -16,23 +17,72 @@
     "facebook": "",
     "pinterest": ""
   },
-  "banner": { "on": false, "text": "" },
+  "banner": {
+    "on": false,
+    "text": ""
+  },
   "footer": "All artwork is original and copyrighted by the artist.",
-  "theme": { "accent": "#a65d7a", "anim": true, "botanical": true },
-  "show": { "cards": true, "commissions": true },
+  "siteUrl": "",
+  "pages": {
+    "galleryTitle": "Watercolor gallery",
+    "galleryLead": "Select a painting to view it larger and see availability.",
+    "cardsNav": "Cards",
+    "cardsTitle": "Inspiration & greeting cards",
+    "cardsLead": "Small original watercolors, printed or painted on card stock. Select a card to purchase or ask about it."
+  },
+  "shipping": {
+    "text": "Shipping or local pickup: leave a note below with your address or pickup preference, and Neely will email you to arrange it."
+  },
+  "newsletter": {
+    "on": false,
+    "title": "Hear about new work",
+    "text": "Leave your email and Neely will let you know when new paintings and cards are ready. No spam, and you can ask to be removed at any time."
+  },
+  "analytics": {
+    "plausible": ""
+  },
+  "theme": {
+    "accent": "#a65d7a",
+    "anim": true,
+    "botanical": true
+  },
+  "show": {
+    "cards": true,
+    "commissions": true
+  },
   "comm": {
     "open": true,
     "deposit": "50",
     "lead": "4 to 6 weeks",
     "intro": "Neely paints custom watercolors from your idea: a place that matters, a bouquet, a pet, or a one-of-a-kind gift.",
     "sizes": [
-      { "size": "5 x 7 in", "from": "75" },
-      { "size": "8 x 10 in", "from": "150" },
-      { "size": "11 x 14 in", "from": "260" },
-      { "size": "16 x 20 in", "from": "420" }
+      {
+        "size": "5 x 7 in",
+        "from": "75"
+      },
+      {
+        "size": "8 x 10 in",
+        "from": "150"
+      },
+      {
+        "size": "11 x 14 in",
+        "from": "260"
+      },
+      {
+        "size": "16 x 20 in",
+        "from": "420"
+      }
     ],
     "terms": "Placeholder terms. A deposit secures your place in the schedule and is applied to the final price.\n\nRevisions to the initial sketch are welcome before painting begins. The balance is due before the finished painting ships or is collected."
   },
-  "zelle": { "on": true, "name": "Neely", "contact": "neely-zelle@example.com" },
-  "_note": "All values are placeholders for development. Prices, terms, contact details and the Zelle contact must be replaced by the owner."
+  "zelle": {
+    "on": true,
+    "name": "Neely",
+    "contact": "neely-zelle@example.com"
+  },
+  "_note": "All values are placeholders for development. Prices, terms, contact details and the Zelle contact must be replaced by the owner.",
+  "email": {
+    "notify": "",
+    "replyTo": ""
+  }
 }

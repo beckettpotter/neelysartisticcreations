@@ -16,6 +16,8 @@ export const messageSchema = z.object({
   company: z.string().optional(),
 })
 
+export const subscribeSchema = z.object({ email, company: z.string().optional() })
+
 export const commissionSchema = z.object({
   name,
   email,

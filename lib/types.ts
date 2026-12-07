@@ -91,6 +91,8 @@ export interface SiteSettings {
   aboutTitle: string
   aboutBody: string
   aboutImg: StoredImage | null
+  /** Optional logo image shown instead of the typographic site name. */
+  logoImg: StoredImage | null
   contact: {
     email: string
     phone: string
@@ -103,6 +105,12 @@ export interface SiteSettings {
   }
   banner: { on: boolean; text: string }
   footer: string
+  /** Public address once a domain is connected; falls back to NEXT_PUBLIC_SITE_URL. */
+  siteUrl: string
+  pages: { galleryTitle: string; galleryLead: string; cardsNav: string; cardsTitle: string; cardsLead: string }
+  shipping: { text: string }
+  newsletter: { on: boolean; title: string; text: string }
+  analytics: { plausible: string }
   theme: { accent: string; anim: boolean; botanical: boolean }
   show: { cards: boolean; commissions: boolean }
   comm: {
@@ -117,6 +125,21 @@ export interface SiteSettings {
 
 export interface PrivateSettings {
   zelle: { on: boolean; name: string; contact: string }
+  /** Notification address and reply-to for buyer emails; fall back to NOTIFY_EMAIL. */
+  email: { notify: string; replyTo: string }
+}
+
+export interface Member {
+  user_id: string
+  email: string
+  created_at: string
+  last_sign_in_at: string | null
+}
+
+export interface Subscriber {
+  id: string
+  email: string
+  created_at: string
 }
 
 export interface EmailLogEntry {

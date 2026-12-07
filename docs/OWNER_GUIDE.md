@@ -44,7 +44,9 @@ New messages and commission requests appear here (and in your email). The red nu
 
 ## Words, photos and contact details (Content tab)
 
-Change the site name, home page headline and intro, the About page (leave an empty line between paragraphs) and photo, and your contact details and social links. Social links must start with `https://`.
+Change the site name, your logo (optional; it replaces the name at the top of every page), the home page headline and intro, the About page (leave an empty line between paragraphs) and photo, and your contact details and social links. Social links must start with `https://`.
+
+Under **Gallery and Cards pages** you can change those pages' titles and intros, and the word "Cards" in the menu. If you start selling prints or card sets, call it "Cards & Prints" and add them in the Work tab like any card.
 
 ## Commissions tab
 
@@ -52,12 +54,17 @@ Turn **Accepting commission requests** off when you're fully booked: the form di
 
 ## Settings tab
 
-- **Zelle:** your name as buyers see it and the email or mobile number registered with Zelle. Until you enter your real one, buyers see a "do not send real money" warning.
-- **Appearance:** accent color, and the moving watercolor background and flowers.
+- **Zelle:** your name as buyers see it and the email or mobile number registered with Zelle. Until you enter your real one, buyers see a "do not send real money" warning. Each piece is sold online only if it's Available and has a price; otherwise visitors see "Ask about this piece".
+- **Shipping and pickup:** what buyers read at checkout: who ships, where to, the cost, or that pickup is available.
+- **Website address:** once your own domain is connected, enter it here (like `https://www.yourname.com`).
+- **Appearance:** one of four accent colors or your own brand color (very light colors are refused because white button text would be hard to read), and the moving watercolor background and flowers.
 - **Pages:** hide the Cards or Commissions page entirely.
 - **Announcement bar:** a line of text across the top of every page, such as "Holiday cards are in stock."
 - **Backup:** download a copy of everything now and then and keep it somewhere safe.
-- **Email:** send yourself a test email and see recent emails the site sent.
+- **Email:** where order, message and commission notifications go, and where buyers' replies go. Send yourself a test email and see recent emails the site sent.
+- **Email list:** turn on a signup box at the bottom of every page and change its wording. You'll see who signed up and can download the list as a spreadsheet. The site collects addresses only; you write to your list yourself.
+- **Visitor statistics:** if you sign up for Plausible, enter your domain here to count visits. No cookies, so no cookie banner.
+- **Studio members:** give someone else access by email. They get a temporary password, shown to you once, which you share privately. Remove them at any time. Everyone listed can change everything.
 - **Account:** change your password and turn on two-step sign-in.
 
 ## Before launch: things to replace
@@ -68,4 +75,6 @@ The studio shows a yellow box listing what's still a placeholder. In short:
 - [ ] Your real contact email and phone (Content)
 - [ ] Your bio, artist statement and photo (Content)
 - [ ] Commission terms, deposit and prices (Commissions)
+- [ ] Shipping and pickup text (Settings)
+- [ ] Where notification emails go (Settings)
 - [ ] Delete the sample paintings and add your own (Work)

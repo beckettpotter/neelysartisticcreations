@@ -21,7 +21,7 @@ async function listAll(bucket: string, prefix = ''): Promise<string[]> {
 
 async function main() {
   mkdirSync(out, { recursive: true })
-  for (const table of ['pieces', 'orders', 'order_codes', 'inquiries', 'site_settings', 'private_settings', 'admins', 'email_log']) {
+  for (const table of ['pieces', 'orders', 'order_codes', 'inquiries', 'site_settings', 'private_settings', 'admins', 'email_log', 'subscribers']) {
     const { data, error } = await db.from(table).select('*')
     if (error) throw new Error(`${table}: ${error.message}`)
     writeFileSync(join(out, `${table}.json`), JSON.stringify(data, null, 2))

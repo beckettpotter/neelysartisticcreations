@@ -11,6 +11,7 @@ interface Start {
   zelleContact: string
   amountCents: number
   placeholder: boolean
+  shippingText: string
 }
 
 function CopyButton({ text, label }: { text: string; label: string }) {
@@ -119,7 +120,7 @@ export default function Checkout({ piece }: { piece: PublicPiece }) {
         <>
           {start.placeholder && (
             <p className="warn">
-              <b>Test build:</b> the Zelle details below are a placeholder. Do not send real money.
+              <b>Placeholder details:</b> the Zelle contact below is not real yet. Do not send real money.
             </p>
           )}
           <ol className="steps">
@@ -150,7 +151,12 @@ export default function Checkout({ piece }: { piece: PublicPiece }) {
             <label htmlFor="co-email">Your email</label>
             <input id="co-email" name="email" type="email" required autoComplete="email" maxLength={254} />
             <label htmlFor="co-note">Shipping address or pickup note</label>
-            <textarea id="co-note" name="note" maxLength={1000} autoComplete="shipping street-address" />
+            {start.shippingText && (
+              <p className="note" id="co-note-h" style={{ margin: '0 0 6px' }}>
+                {start.shippingText}
+              </p>
+            )}
+            <textarea id="co-note" name="note" maxLength={1000} autoComplete="shipping street-address" aria-describedby={start.shippingText ? 'co-note-h' : undefined} />
             <div className="form-actions">
               <button className="btn go" type="submit" disabled={busy}>
                 {busy ? 'Sending…' : 'I have sent the payment'}

@@ -1,9 +1,9 @@
 import type { MetadataRoute } from 'next'
-import { publicEnv } from '@/lib/env'
+import { getSiteUrl } from '@/lib/settings'
 
-export default function robots(): MetadataRoute.Robots {
+export default async function robots(): Promise<MetadataRoute.Robots> {
   return {
     rules: [{ userAgent: '*', allow: '/', disallow: ['/studio', '/api/', '/auth/'] }],
-    sitemap: `${publicEnv.siteUrl()}/sitemap.xml`,
+    sitemap: `${(await getSiteUrl())}/sitemap.xml`,
   }
 }

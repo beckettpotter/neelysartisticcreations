@@ -7,9 +7,10 @@ import Background from '@/components/Background'
 import Divider from '@/components/Divider'
 import MotionControl from '@/components/MotionControl'
 import Nav from '@/components/Nav'
-import { getPublicFlags, getSiteSettings } from '@/lib/settings'
-import { ACCENT_PRESETS } from '@/lib/format'
-import { publicEnv } from '@/lib/env'
+import Newsletter from '@/components/Newsletter'
+import { getSiteSettings, getSiteUrl } from '@/lib/settings'
+import { ACCENT_PRESETS, isAccessibleAccent, isHostname } from '@/lib/format'
+import { imageUrl } from '@/lib/image-urls'
 
 const fraunces = Fraunces({ subsets: ['latin'], weight: ['300', '400', '500'], variable: '--font-display', display: 'swap' })
 const dmSans = DM_Sans({ subsets: ['latin'], weight: ['400', '500', '700'], variable: '--font-body', display: 'swap' })
@@ -17,7 +18,7 @@ const dmSans = DM_Sans({ subsets: ['latin'], weight: ['400', '500', '700'], vari
 export async function generateMetadata(): Promise<Metadata> {
   const s = await getSiteSettings()
   return {
-    metadataBase: new URL(publicEnv.siteUrl()),
+    metadataBase: new URL(await getSiteUrl()),
     title: { default: s.name, template: `%s | ${s.name}` },
     description: `${s.tagline}. ${s.heroText}`,
     openGraph: { siteName: s.name, type: 'website', locale: 'en_US' },
@@ -28,13 +29,14 @@ export async function generateMetadata(): Promise<Metadata> {
 export const viewport: Viewport = { themeColor: '#fbf9f5', width: 'device-width', initialScale: 1 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const [s, flags] = await Promise.all([getSiteSettings(), getPublicFlags()])
-  // Only the four presets are allowed, so a bad stored value can never inject CSS.
-  const accent = ACCENT_PRESETS.some((p) => p.value === s.theme.accent) ? s.theme.accent : ACCENT_PRESETS[0].value
+  const s = await getSiteSettings()
+  // Only a validated #rrggbb with AA contrast is used, so a bad stored value can never inject CSS.
+  const accent = isAccessibleAccent(s.theme.accent) ? s.theme.accent : ACCENT_PRESETS[0].value
   const htmlClass = [fraunces.variable, dmSans.variable, s.theme.anim ? '' : 'noanim', s.theme.botanical ? '' : 'nobotan']
     .filter(Boolean)
     .join(' ')
-  const plausible = process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN
+  const plausibleSetting = s.analytics.plausible || process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN || ''
+  const plausible = isHostname(plausibleSetting) ? plausibleSetting : ''
 
   return (
     <html lang="en" className={htmlClass} style={{ ['--accent' as string]: accent }}>
@@ -44,18 +46,18 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         </a>
         <Background flowers={s.theme.botanical} />
         <MotionControl />
-        {flags.anyPlaceholder && (
-          <div className="notice" role="note">
-            Test build: sample paintings, text, prices and payment details are placeholders. Do not send real money.
-          </div>
-        )}
         {s.banner.on && s.banner.text.trim() && <div className="announce">{s.banner.text}</div>}
         <header className="site-header">
           <div className="bar">
-            <Link className="logo" href="/">
-              {s.name}
+            <Link className={s.logoImg ? 'logo logo-img' : 'logo'} href="/">
+              {s.logoImg ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={imageUrl(s.logoImg.path, 480, 'webp')} alt={s.name} width={s.logoImg.width} height={s.logoImg.height} />
+              ) : (
+                s.name
+              )}
             </Link>
-            <Nav showCards={s.show.cards} showCommissions={s.show.commissions} />
+            <Nav showCards={s.show.cards} showCommissions={s.show.commissions} cardsLabel={s.pages.cardsNav} />
           </div>
         </header>
         <main id="main" tabIndex={-1}>
@@ -66,6 +68,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <div>
             {s.name}. {s.footer}
           </div>
+          {s.newsletter.on && <Newsletter title={s.newsletter.title} text={s.newsletter.text} />}
           <Link className="studio-link" href="/studio" rel="nofollow">
             Studio login
           </Link>

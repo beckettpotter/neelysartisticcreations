@@ -50,3 +50,5 @@
 .sizes-row input[type='number'] { max-width: 120px; }
 table.log { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
 table.log th, table.log td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+ul.plain { list-style: none; padding: 0; margin: 8px 0; }
+details > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 500; }

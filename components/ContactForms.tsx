@@ -3,9 +3,9 @@ import { useId, useRef, useState } from 'react'
 import { BUDGETS, MESSAGE_TOPICS, PROJECT_TYPES } from '@/lib/format'
 import { ACCEPT, guessImageType, uploadToSigned } from '@/lib/upload-client'
 
-type State = { kind: 'idle' } | { kind: 'busy'; text?: string } | { kind: 'ok'; text: string } | { kind: 'error'; text: string }
+export type State = { kind: 'idle' } | { kind: 'busy'; text?: string } | { kind: 'ok'; text: string } | { kind: 'error'; text: string }
 
-function Honeypot() {
+export function Honeypot() {
   const id = useId()
   return (
     <div className="hp" aria-hidden="true">
@@ -15,7 +15,7 @@ function Honeypot() {
   )
 }
 
-function Status({ state }: { state: State }) {
+export function Status({ state }: { state: State }) {
   return (
     <p role="status" aria-live="polite" className="note" style={{ marginTop: 12 }}>
       {state.kind === 'ok' && <span className="ok">{state.text}</span>}
@@ -25,7 +25,7 @@ function Status({ state }: { state: State }) {
   )
 }
 
-async function postJson(url: string, body: unknown) {
+export async function postJson(url: string, body: unknown) {
   const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
   const data = (await r.json().catch(() => ({}))) as Record<string, string>
   if (!r.ok) throw new Error(data.error || 'Something went wrong. Please try again.')

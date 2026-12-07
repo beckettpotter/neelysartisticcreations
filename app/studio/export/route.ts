@@ -9,14 +9,15 @@ export async function GET() {
   const auth = await checkAdmin()
   if (!auth.ok) return NextResponse.json({ error: 'Not signed in' }, { status: 401 })
   const db = auth.supabase
-  const [pieces, orders, inquiries, site, priv] = await Promise.all([
+  const [pieces, orders, inquiries, site, priv, subscribers] = await Promise.all([
     db.from('pieces').select('*').order('sort_order'),
     db.from('orders').select('*').order('created_at'),
     db.from('inquiries').select('*').order('created_at'),
     db.from('site_settings').select('data').eq('id', 1).single(),
     db.from('private_settings').select('data').eq('id', 1).single(),
+    db.from('subscribers').select('email, created_at').order('created_at'),
   ])
-  const err = [pieces, orders, inquiries, site, priv].find((r) => r.error)?.error
+  const err = [pieces, orders, inquiries, site, priv, subscribers].find((r) => r.error)?.error
   if (err) return NextResponse.json({ error: err.message }, { status: 500 })
 
   const week = 7 * 24 * 3600
@@ -43,6 +44,7 @@ export async function GET() {
     })),
     orders: orders.data,
     inquiries: (inquiries.data ?? []).map((q) => ({ ...q, referenceImageUrl: q.reference_image_path ? signed.get(q.reference_image_path) ?? null : null })),
+    subscribers: subscribers.data,
   }
   const date = new Date().toISOString().slice(0, 10)
   return new NextResponse(JSON.stringify(body, null, 2), {

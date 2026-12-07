@@ -1,22 +1,14 @@
 import type { Metadata } from 'next'
 import CollectionPage from '@/components/CollectionPage'
 import { getPublishedByKind } from '@/lib/pieces'
-import { getPublicFlags } from '@/lib/settings'
+import { getPublicFlags, getSiteSettings } from '@/lib/settings'
 
-export const metadata: Metadata = {
-  title: 'Watercolor gallery',
-  description: 'Original hand-painted watercolors: landscapes, florals and skies. See availability and prices.',
-  alternates: { canonical: '/gallery' },
+export async function generateMetadata(): Promise<Metadata> {
+  const { pages } = await getSiteSettings()
+  return { title: pages.galleryTitle, description: pages.galleryLead || undefined, alternates: { canonical: '/gallery' } }
 }
 
 export default async function GalleryPage() {
-  const [pieces, flags] = await Promise.all([getPublishedByKind('watercolor'), getPublicFlags()])
-  return (
-    <CollectionPage
-      title="Watercolor gallery"
-      lead="Select a painting to view it larger and see availability."
-      pieces={pieces}
-      zelleOn={flags.zelleOn}
-    />
-  )
+  const [s, pieces, flags] = await Promise.all([getSiteSettings(), getPublishedByKind('watercolor'), getPublicFlags()])
+  return <CollectionPage title={s.pages.galleryTitle} lead={s.pages.galleryLead} pieces={pieces} zelleOn={flags.zelleOn} />
 }
