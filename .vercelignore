@@ -1,0 +1,7 @@
+.env*
+!.env.example
+node_modules
+.next
+backups
+supabase/.temp
+supabase/.branches
