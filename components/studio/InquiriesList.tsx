@@ -91,7 +91,10 @@ export default function InquiriesList({ initial }: { initial: Item[] }) {
               </div>
             </div>
             <div className="note">
-              {formatDate(q.created_at)} · {q.email}
+              <time dateTime={q.created_at} suppressHydrationWarning>
+                {formatDate(q.created_at)}
+              </time>{}
+              · {q.email}
             </div>
             <dl>
               {rows

@@ -10,7 +10,7 @@ export default function CollectionPage({ title, lead, pieces, zelleOn }: { title
         {lead}
       </p>
       <Divider />
-      <PieceBrowser pieces={pieces} zelleOn={zelleOn} />
+      <PieceBrowser pieces={pieces} zelleOn={zelleOn} tileHeading={2} />
     </>
   )
 }

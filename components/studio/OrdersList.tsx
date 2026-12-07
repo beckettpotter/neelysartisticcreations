@@ -43,7 +43,11 @@ export default function OrdersList({ initial }: { initial: Order[] }) {
           </div>
           <dl>
             <dt>Placed</dt>
-            <dd>{formatDate(o.created_at)}</dd>
+            <dd>
+              <time dateTime={o.created_at} suppressHydrationWarning>
+                {formatDate(o.created_at)}
+              </time>
+            </dd>
             <dt>Amount</dt>
             <dd>
               <b>{formatPrice(o.amount_cents)}</b>

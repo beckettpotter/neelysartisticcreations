@@ -68,6 +68,8 @@ async function main() {
   await service.from('orders').delete().not('id', 'is', null)
   await service.from('inquiries').delete().not('id', 'is', null)
   await service.from('pieces').delete().eq('title', 'Garden Gate')
+  const refreshed = await fetch(BASE + '/api/revalidate', { method: 'POST', headers: { authorization: `Bearer ${process.env.SUPABASE_SERVICE_ROLE_KEY}` } })
+  assert(refreshed.ok, `could not refresh cached pages (HTTP ${refreshed.status})`)
   const browser: Browser = await chromium.launch()
   const phone: BrowserContext = await browser.newContext({ ...devices['iPhone 13'] })
   const p = await phone.newPage()
@@ -79,7 +81,7 @@ async function main() {
   await check('gallery filters by subject', async () => {
     await p.goto(BASE + '/gallery')
     await p.getByRole('button', { name: 'Florals' }).click()
-    const titles = await p.locator('.grid .tile h3').allTextContents()
+    const titles = await p.locator('.grid .tile .tile-title').allTextContents()
     assert(titles.length === 2 && titles.every((t) => /Morning Bloom|Meadow Hum/.test(t)), `got ${titles.join(', ')}`)
   })
   await check('tile opens a lightbox with its own URL; zoom; Escape closes', async () => {

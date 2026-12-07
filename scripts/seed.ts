@@ -7,6 +7,7 @@ import sharp from 'sharp'
 import { adminClient } from '../lib/supabase/admin'
 import { storePieceImage, uniqueSlug } from '../lib/pieces-admin'
 import { BUCKET_PUBLIC, removeFolder } from '../lib/storage'
+import { refreshSite } from '../lib/refresh-site'
 
 /** The prototype's paint(): soft blurred ellipses with a ragged displacement edge. */
 function paint(seed: number, w: number, h: number): string {
@@ -86,6 +87,7 @@ async function main() {
     console.log(`Seeded ${item.kind}: ${title}`)
   }
   console.log('Done. Sample content is placeholder art for development.')
+  await refreshSite()
 }
 
 main().catch((e) => {

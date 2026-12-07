@@ -160,7 +160,7 @@ export default function WorkManager({ initial }: { initial: Piece[] }) {
       {items.length === 0 ? (
         <div className="empty">No work yet. Add your first painting above.</div>
       ) : (
-        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
+        <DndContext id="work-list" sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
           <SortableContext items={items.map((x) => x.id)} strategy={verticalListSortingStrategy}>
             <ul className="wlist">
               {items.map((p, i) => (

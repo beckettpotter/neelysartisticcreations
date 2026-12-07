@@ -18,19 +18,21 @@
 .progress i { display: block; height: 100%; background: var(--leaf); transition: width 0.3s; }
 
 .wlist { list-style: none; padding: 0; margin: 12px 0 0; }
-.witem { display: grid; grid-template-columns: auto 64px 1fr; gap: 10px 12px; align-items: center; background: rgba(255, 255, 255, 0.9); border-radius: var(--radius-lg); padding: 10px; margin-bottom: 10px; box-shadow: var(--shadow-1); }
+.witem { display: grid; grid-template-columns: 64px 1fr; grid-template-areas: 'thumb fields' 'grip grip' 'act act'; gap: 10px 12px; align-items: center; background: rgba(255, 255, 255, 0.9); border-radius: var(--radius-lg); padding: 10px; margin-bottom: 10px; box-shadow: var(--shadow-1); }
 .witem.dragging { box-shadow: var(--shadow-2); opacity: 0.9; position: relative; z-index: 5; }
 .witem .thumb { width: 64px; height: 64px; object-fit: cover; border-radius: var(--radius-sm); background: #fff; }
-.witem .grip { display: flex; flex-direction: column; gap: 4px; }
+.witem .thumb { grid-area: thumb; align-self: start; }
+.witem .fields { grid-area: fields; }
+.witem .grip { grid-area: grip; display: flex; gap: 8px; }
 .witem .handle { cursor: grab; touch-action: none; min-width: 36px; }
 .witem .fields { display: grid; grid-template-columns: 1fr; gap: 8px; min-width: 0; }
 .witem .fields .r2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; align-items: center; }
-.witem .actions { grid-column: 1 / -1; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.witem .actions { grid-area: act; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .witem input, .witem select { padding: 6px 10px; }
 .witem .kind { font-size: 0.8rem; color: var(--soft); }
 @media (min-width: 900px) {
-  .witem { grid-template-columns: auto 64px 1fr auto; }
-  .witem .actions { grid-column: auto; }
+  .witem { grid-template-columns: auto 64px 1fr auto; grid-template-areas: 'grip thumb fields act'; }
+  .witem .grip { flex-direction: column; gap: 4px; }
 }
 .mini { font-size: 0.78rem; color: var(--soft); display: block; margin: 0 0 2px; font-weight: 500; }
 

@@ -133,7 +133,7 @@ code { background: var(--butter); padding: 1px 8px; border-radius: var(--radius-
 }
 .tile:hover { transform: translateY(-2px); box-shadow: var(--shadow-2); }
 .tile img { width: 100%; height: auto; border-radius: 3px; background: #fff; }
-.tile h3 { font-size: 1.05rem; margin-top: 10px; }
+.tile .tile-title { font-size: 1.05rem; margin: 10px 0 0; line-height: 1.3; }
 .tile small { color: var(--soft); }
 .price { font-weight: 700; color: var(--accent); }
 .tag { display: inline-block; font: 700 0.7rem var(--font-body), sans-serif; letter-spacing: 0.3px; padding: 1px 9px; border-radius: var(--radius-sm); background: var(--mint); margin-left: 6px; vertical-align: middle; text-transform: uppercase; color: var(--ink); }

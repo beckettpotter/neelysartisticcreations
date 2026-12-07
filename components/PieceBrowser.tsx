@@ -15,7 +15,9 @@ export default function PieceBrowser({
   zelleOn,
   chips = true,
   emptyText = 'Nothing here yet. Please check back soon.',
+  tileHeading = 3,
 }: {
+  tileHeading?: 2 | 3
   pieces: PublicPiece[]
   zelleOn: boolean
   chips?: boolean
@@ -66,7 +68,7 @@ export default function PieceBrowser({
       {shown.length ? (
         <div className="grid">
           {shown.map((p) => (
-            <Tile key={p.id} piece={p} onOpen={onOpen(p)} />
+            <Tile key={p.id} piece={p} onOpen={onOpen(p)} heading={tileHeading} />
           ))}
         </div>
       ) : (
