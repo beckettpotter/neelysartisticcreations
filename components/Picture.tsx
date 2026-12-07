@@ -15,7 +15,6 @@ export default function Picture({ path, width, height, alt, sizes, priority, cla
   return (
     <picture>
       <source type="image/webp" srcSet={srcSet(path, 'webp', width)} sizes={sizes} />
-      {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         className={className}
         src={imageUrl(path, 960, 'jpg')}

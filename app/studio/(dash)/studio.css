@@ -1,0 +1,50 @@
+/* Member zone. Touch targets stay at least 44px on phones. */
+.savebar { position: fixed; right: 16px; bottom: 16px; z-index: 40; max-width: calc(100vw - 32px); }
+.savebar > span { display: inline-block; background: #fff; border-radius: var(--radius); box-shadow: var(--shadow-2); padding: 10px 14px; }
+.studio-warnings { margin: 14px 0 16px; padding-left: 30px; }
+.studio-warnings li { margin: 4px 0; }
+.pcard { margin-top: 14px; max-width: 720px; }
+.pcard h2 { font-size: 1.3rem; margin-bottom: 4px; }
+
+.drop { display: block; width: 100%; border: 2px dashed var(--leaf); border-radius: 10px; padding: 26px 16px; text-align: center; background: rgba(219, 232, 214, 0.45); cursor: pointer; font: inherit; color: inherit; }
+.drop.over { background: var(--sage); }
+.drop span { display: block; margin: 4px 0; color: var(--soft); }
+.staged { display: grid; grid-template-columns: 1fr; gap: 14px; background: rgba(255, 255, 255, 0.9); border-radius: var(--radius-lg); padding: 14px; margin-top: 14px; box-shadow: var(--shadow-1); }
+@media (min-width: 640px) { .staged { grid-template-columns: 140px 1fr; } }
+.staged .thumb { width: 140px; aspect-ratio: 1; border-radius: var(--radius-sm); background: var(--paper); display: flex; align-items: center; justify-content: center; overflow: hidden; color: var(--soft); font-size: 0.8rem; text-align: center; }
+.staged .thumb img { width: 100%; height: 100%; object-fit: contain; }
+.f2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0 12px; }
+.progress { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; margin-top: 8px; }
+.progress i { display: block; height: 100%; background: var(--leaf); transition: width 0.3s; }
+
+.wlist { list-style: none; padding: 0; margin: 12px 0 0; }
+.witem { display: grid; grid-template-columns: auto 64px 1fr; gap: 10px 12px; align-items: center; background: rgba(255, 255, 255, 0.9); border-radius: var(--radius-lg); padding: 10px; margin-bottom: 10px; box-shadow: var(--shadow-1); }
+.witem.dragging { box-shadow: var(--shadow-2); opacity: 0.9; position: relative; z-index: 5; }
+.witem .thumb { width: 64px; height: 64px; object-fit: cover; border-radius: var(--radius-sm); background: #fff; }
+.witem .grip { display: flex; flex-direction: column; gap: 4px; }
+.witem .handle { cursor: grab; touch-action: none; min-width: 36px; }
+.witem .fields { display: grid; grid-template-columns: 1fr; gap: 8px; min-width: 0; }
+.witem .fields .r2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; align-items: center; }
+.witem .actions { grid-column: 1 / -1; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.witem input, .witem select { padding: 6px 10px; }
+.witem .kind { font-size: 0.8rem; color: var(--soft); }
+@media (min-width: 900px) {
+  .witem { grid-template-columns: auto 64px 1fr auto; }
+  .witem .actions { grid-column: auto; }
+}
+.mini { font-size: 0.78rem; color: var(--soft); display: block; margin: 0 0 2px; font-weight: 500; }
+
+.olist .order, .inq { background: rgba(255, 255, 255, 0.9); border-radius: var(--radius-lg); padding: 16px; margin-top: 12px; box-shadow: var(--shadow-1); }
+.order dl, .inq dl { display: grid; grid-template-columns: 1fr; gap: 0 12px; margin: 10px 0; font-size: 0.92rem; }
+@media (min-width: 560px) { .order dl, .inq dl { grid-template-columns: 130px 1fr; } }
+.order dt, .inq dt { color: var(--soft); }
+.order dd, .inq dd { margin: 0 0 6px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.inq h2, .order h2 { font-size: 1.1rem; margin: 0; }
+.inq img { max-width: 220px; border-radius: var(--radius-sm); margin: 6px 0; }
+.sw { display: inline-block; width: 44px; height: 44px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 1px var(--line); cursor: pointer; margin-right: 10px; }
+.sw[aria-pressed='true'] { box-shadow: 0 0 0 3px var(--ink); }
+.sizes-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; align-items: center; }
+.sizes-row input { max-width: 180px; }
+.sizes-row input[type='number'] { max-width: 120px; }
+table.log { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+table.log th, table.log td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }

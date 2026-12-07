@@ -1,7 +1,7 @@
 'use client'
 import { useId, useRef, useState } from 'react'
 import { BUDGETS, MESSAGE_TOPICS, PROJECT_TYPES } from '@/lib/format'
-import { browserClient } from '@/lib/supabase/browser'
+import { ACCEPT, guessImageType, uploadToSigned } from '@/lib/upload-client'
 
 type State = { kind: 'idle' } | { kind: 'busy'; text?: string } | { kind: 'ok'; text: string } | { kind: 'error'; text: string }
 
@@ -78,12 +78,6 @@ export function MessageForm({ initialMessage }: { initialMessage: string }) {
   )
 }
 
-function guessType(f: File): string {
-  if (f.type) return f.type
-  const ext = f.name.split('.').pop()?.toLowerCase()
-  return ext === 'heic' ? 'image/heic' : ext === 'heif' ? 'image/heif' : ext === 'png' ? 'image/png' : ext === 'webp' ? 'image/webp' : 'image/jpeg'
-}
-
 export function CommissionForm({ sizes, response }: { sizes: string[]; response: string }) {
   const [state, setState] = useState<State>({ kind: 'idle' })
   const fileRef = useRef<HTMLInputElement>(null)
@@ -99,10 +93,10 @@ export function CommissionForm({ sizes, response }: { sizes: string[]; response:
       if (file) {
         if (file.size > 15 * 1024 * 1024) throw new Error('Reference images can be up to 15 MB. Try a smaller photo, or send without it.')
         setState({ kind: 'busy', text: 'Uploading your reference image…' })
-        const contentType = guessType(file)
-        const up = await postJson('/api/uploads/reference', { contentType, size: file.size })
-        const { error } = await browserClient().storage.from('references').uploadToSignedUrl(up.path, up.token, file, { contentType })
-        if (error) throw new Error('The reference image could not be uploaded. Try a JPG or PNG, or send without it.')
+        const up = await postJson('/api/uploads/reference', { contentType: guessImageType(file), size: file.size })
+        await uploadToSigned('references', up.path, up.token, file).catch((err: Error) => {
+          throw new Error(`The reference image could not be uploaded. ${err.message} You can also send without it.`)
+        })
         referenceToken = up.referenceToken
       }
       setState({ kind: 'busy', text: 'Sending…' })
@@ -166,7 +160,7 @@ export function CommissionForm({ sizes, response }: { sizes: string[]; response:
       <label htmlFor="cfx">Tell Neely about your idea</label>
       <textarea id="cfx" name="message" required maxLength={5000} placeholder="Subject, colors, mood, where it will hang, any special meaning." />
       <label htmlFor="cfr">Reference image (optional)</label>
-      <input id="cfr" name="reference" type="file" accept="image/*,.heic,.heif" ref={fileRef} aria-describedby="cfr-note" />
+      <input id="cfr" name="reference" type="file" accept={ACCEPT} ref={fileRef} aria-describedby="cfr-note" />
       <p className="note" id="cfr-note">
         A photo of the place, pet or flowers helps. JPG, PNG, WebP or iPhone photos up to 15 MB.
       </p>
